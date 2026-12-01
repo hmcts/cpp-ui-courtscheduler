@@ -1,0 +1,157 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`SelectCourtBusinessTypeFormComponent should render correctly 1`] = `
+<select-court-business-type-form
+  cleared={[Function OutputEmitterRef]}
+  crownJurisdiction={[Function String]}
+  crownJurisdictionCode={[Function String]}
+  errors={[Function OutputEmitterRef]}
+  form={[Function Function]}
+  initialValues={[Function Function]}
+  isWeekCommencingBusinessType={[Function Function]}
+  submitForm={[Function OutputEmitterRef]}
+>
+  <form
+    class="ng-untouched ng-pristine ng-valid"
+    data-test-id="select-court-business-type-form"
+    novalidate=""
+    pdk-form=""
+  >
+    <pdk-form-field
+      label="Court"
+      labeltype="small"
+    >
+      <pdk-form-group
+        class="pdk-form-group"
+      >
+        <label
+          class="govuk-label govuk-label--s"
+          for="courtCentre"
+        >
+           Court 
+        </label>
+        <cpp-organisation-unit-autosuggest
+          class="ng-untouched ng-pristine ng-valid"
+          data-test-id="court-centre-input"
+          id="courtCentre"
+          name="courtCentre"
+          required=""
+        >
+          <pdk-autosuggest-lite>
+            <pdk-autosuggest
+              highlightcolor="blue"
+            >
+              <pdk-interaction-container>
+                <div>
+                  <div
+                    class="pdk-autosuggest"
+                  >
+                    <input
+                      aria-autocomplete="list"
+                      aria-controls="pdk-autosuggest__suggestions-container-GENERATED_ID-listbox"
+                      aria-describedby="pdk-autosuggest__instructions-GENERATED_ID"
+                      aria-expanded="false"
+                      autocomplete="off"
+                      class="pdk-autosuggest__input ng-untouched ng-pristine ng-valid govuk-input"
+                      id="courtCentre"
+                      role="combobox"
+                      type="text"
+                    />
+                    <span
+                      class="govuk-visually-hidden"
+                      id="pdk-autosuggest__instructions-GENERATED_ID"
+                      pdk-visually-hidden=""
+                    >
+                       When autocomplete results are available, use the up and down arrows to review and Enter to select. Touch device users, explore options with swipe gestures. 
+                    </span>
+                    <span
+                      aria-live="polite"
+                      class="govuk-visually-hidden"
+                      pdk-visually-hidden=""
+                      role="status"
+                    >
+                    </span>
+                    <div
+                      class="pdk-autosuggest__suggestions-container"
+                      id="pdk-autosuggest__suggestions-container-GENERATED_ID"
+                    >
+                    </div>
+                  </div>
+                </div>
+              </pdk-interaction-container>
+            </pdk-autosuggest>
+          </pdk-autosuggest-lite>
+        </cpp-organisation-unit-autosuggest>
+      </pdk-form-group>
+    </pdk-form-field>
+    <pdk-form-field
+      label="Select business type"
+      labeltype="small"
+    >
+      <pdk-form-group
+        class="pdk-form-group"
+      >
+        <label
+          class="govuk-label govuk-label--s"
+          for="rotaBusinessTypeCode"
+        >
+           Select business type 
+        </label>
+        <cpp-rota-business-type-select
+          class="ng-untouched ng-pristine ng-valid"
+          data-test-id="business-type-select"
+          id="rotaBusinessTypeCode"
+          justified=""
+          name="rotaBusinessTypeCode"
+          required=""
+        >
+          <pdk-select>
+            <select
+              class="govuk-select pdk-select--justified"
+              id="rotaBusinessTypeCode"
+              name="rotaBusinessTypeCode"
+              required=""
+            >
+              <option
+                value="003"
+              >
+                 Crown Duration Business Type 1 
+              </option>
+            </select>
+          </pdk-select>
+        </cpp-rota-business-type-select>
+      </pdk-form-group>
+    </pdk-form-field>
+    <div
+      class="actions"
+    >
+      <pdk-form-group
+        class="pdk-form-group"
+      >
+        <button
+          class="govuk-!-margin-bottom-0 govuk-button"
+          data-test-id="continue-button"
+          pdk-button=""
+          pdk-margin-bottom="0"
+          type="submit"
+        >
+           Continue 
+        </button>
+      </pdk-form-group>
+      <div
+        class="govuk-!-margin-left-4"
+        pdk-margin-left="4"
+      >
+        <a
+          class="govuk-link"
+          data-test-id="clear-link"
+          href="javascript:void(0)"
+          pdk-link=""
+        >
+          Clear
+        </a>
+      </div>
+    </div>
+  </form>
+</select-court-business-type-form>
+`;

@@ -34,12 +34,14 @@ import { CreateScheduleService } from './features/create-schedule/services/creat
 import { RouterEffects } from './core/effects';
 import { ManageJudicialItineraryStore } from './features/manage-judicial-itinerary/store/manage-judicial-itinerary.store';
 import { OrganisationUnitsGuard } from '@cpp/reference-data';
+import { CreateWeekCommencingStore } from './features/create-week-commencing/store/create-week-commencing.store';
 
 export enum CourtSchedulerRoutes {
   CREATE_SCHEDULE = 'create',
   VIEW_SCHEDULE = 'view',
   MANAGE_JUDICIAL_ITINERARY = 'manage-judicial-itinerary',
   JUDICIARY_SESSION_ASSIGNMENT = 'judiciary-session-assignment',
+  CREATE_WEEK_COMMENCING = 'create-week-commencing',
   STALE_SESSION = 'stale-session'
 }
 
@@ -115,6 +117,22 @@ export const appRoutes: Routes = [
         data: {
           userPermissionsExistsErrorRedirectTo: `/${ERROR_ROUTE_PATHS.unauthorised}`,
           userPermissionsExistsPredicate: manageJudicialItineraryPermissionExistsHelper
+        }
+      },
+      {
+        path: CourtSchedulerRoutes.CREATE_WEEK_COMMENCING,
+        canActivate: [UserServiceExistsGuard, UserPermissionsExistGuard],
+        runGuardsAndResolvers: 'always',
+        loadChildren: () =>
+          import('./features/create-week-commencing/create-week-commencing.routes').then(
+            (r) => r.createWeekCommencingRoutes
+          ),
+        providers: [CreateWeekCommencingStore],
+        data: {
+          userServiceExistsPredicate: createScheduleAccessFeatureHelper(),
+          userServiceExistsErrorRedirectTo: `/${ERROR_ROUTE_PATHS.unauthorised}`,
+          userPermissionsExistsPredicate: createSchedulePermissionExistsHelper,
+          userPermissionsExistsErrorRedirectTo: `/${ERROR_ROUTE_PATHS.unauthorised}`
         }
       }
     ]

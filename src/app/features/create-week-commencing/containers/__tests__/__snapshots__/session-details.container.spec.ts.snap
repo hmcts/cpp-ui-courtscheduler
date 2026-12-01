@@ -1,0 +1,34 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`SessionDetailsContainer should match snapshot 1`] = `
+<session-details-container
+  store={[Function Object]}
+>
+  <div>
+    <a
+      class="govuk-!-margin-top-0 govuk-back-link"
+      href="javascript:void(0);"
+      pdk-back-link=""
+      pdk-margin-top="0"
+    >
+      Back
+    </a>
+  </div><pdk-grid
+    class="govuk-grid-row"
+    container=""
+  >
+    <pdk-grid
+      class="govuk-grid-column-full"
+      full=""
+    >
+      <h1
+        class="govuk-heading-xl"
+        data-test-id="session-details-heading"
+        pdk-typography="heading-xlarge"
+      >
+         Week commencing sessions for Crown Duration Business Type 1 
+      </h1>
+    </pdk-grid>
+  </pdk-grid>
+</session-details-container>
+`;
