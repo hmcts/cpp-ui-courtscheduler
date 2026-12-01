@@ -172,6 +172,16 @@ export const mockCrownBusinessTypes: RotaBusinessType[] = [
   }
 ];
 
+export const mockCrownDurationBusinessType: RotaBusinessType = {
+  id: '3',
+  typeCode: '003' as RotaBusinessTypeCode,
+  typeDescription: 'Crown Duration Business Type 1',
+  seqNum: 0,
+  slot: false,
+  duration: true,
+  jurisdiction: JurisdictionType.CROWN
+};
+
 export const mockSession: Session = {
   courtroom: mockCourtRoom,
   sessionType: 'AM',

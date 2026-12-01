@@ -1,0 +1,44 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`SelectCourtBusinessTypeContainer should match snapshot 1`] = `
+<select-court-business-type-container
+  crownBusinessTypes={[Function Function]}
+  errors={[Function Function]}
+  globalStore={[Function _MockStore]}
+  initialValues={[Function Function]}
+  location={[Function Object]}
+  store={[Function Object]}
+>
+  <div>
+    <a
+      class="govuk-!-margin-top-0 govuk-back-link"
+      href="javascript:void(0);"
+      pdk-back-link=""
+      pdk-margin-top="0"
+    >
+      Back
+    </a>
+  </div><pdk-grid
+    class="govuk-grid-row"
+    container=""
+  >
+    <pdk-grid
+      class="govuk-grid-column-full"
+      full=""
+    >
+      <h1
+        class="govuk-heading-xl"
+        pdk-typography="heading-xlarge"
+      >
+        Create week commencing sessions
+      </h1>
+    </pdk-grid>
+    <pdk-grid
+      class="govuk-grid-column-one-half"
+      one-half=""
+    >
+      <select-court-business-type-form />
+    </pdk-grid>
+  </pdk-grid>
+</select-court-business-type-container>
+`;
