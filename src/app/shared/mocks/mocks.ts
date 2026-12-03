@@ -182,6 +182,13 @@ export const mockCrownDurationBusinessType: RotaBusinessType = {
   jurisdiction: JurisdictionType.CROWN
 };
 
+export const mockWeekCommencingSessionDetails = {
+  startDate: '2026-12-07',
+  endDate: '2027-12-26',
+  capacityDays: 5,
+  isOverbookingAllowed: false
+};
+
 export const mockSession: Session = {
   courtroom: mockCourtRoom,
   sessionType: 'AM',

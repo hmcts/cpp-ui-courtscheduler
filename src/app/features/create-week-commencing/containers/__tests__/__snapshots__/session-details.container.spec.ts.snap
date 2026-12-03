@@ -2,6 +2,7 @@
 
 exports[`SessionDetailsContainer should match snapshot 1`] = `
 <session-details-container
+  errors={[Function Function]}
   store={[Function Object]}
 >
   <div>
@@ -28,6 +29,65 @@ exports[`SessionDetailsContainer should match snapshot 1`] = `
       >
          Week commencing sessions for Crown Duration Business Type 1 
       </h1>
+    </pdk-grid>
+    <pdk-grid
+      class="govuk-grid-column-two-thirds"
+      two-thirds=""
+    >
+      <journey-summary>
+        <div
+          class="govuk-!-margin-bottom-8"
+          pdk-margin-bottom="8"
+        >
+          <h3
+            class="govuk-!-margin-bottom-0"
+            pdk-margin-bottom="0"
+            pdk-typography="heading-medium"
+          >
+            Court and business type details
+          </h3>
+          <dl
+            class="pdk-summary-list"
+            pdk-summary-list=""
+          >
+            <div
+              class="pdk-summary-list__row"
+              pdk-summary-list-item=""
+            >
+              <dt
+                class="pdk-summary-list__key"
+                pdk-summary-list-key=""
+              >
+                Court
+              </dt>
+              <dd
+                class="pdk-summary-list__value"
+                pdk-summary-list-value=""
+              >
+                L3 Name
+              </dd>
+            </div>
+            <div
+              class="pdk-summary-list__row"
+              pdk-summary-list-item=""
+            >
+              <dt
+                class="pdk-summary-list__key"
+                pdk-summary-list-key=""
+              >
+                Business Type
+              </dt>
+              <dd
+                class="pdk-summary-list__value"
+                pdk-summary-list-value=""
+              >
+                Crown Duration Business Type 1
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </journey-summary>
+      <session-details-form />
     </pdk-grid>
   </pdk-grid>
 </session-details-container>
