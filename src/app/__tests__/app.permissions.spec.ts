@@ -9,8 +9,7 @@ jest.mock('@cpp/users-groups', () => {
 
 import { TestBed } from '@angular/core/testing';
 import * as UsersGroups from '@cpp/users-groups';
-import { RolePermission } from '@cpp/users-groups';
-import { UserServiceFeature } from '@cpp/users-groups/users-groups.interfaces';
+import { RolePermission, UserServiceFeature } from '@cpp/users-groups';
 import {
   createScheduleAccessFeatureHelper,
   createSchedulePermissionExistsHelper,
