@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivateFn, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { catchError, map, Observable, of, tap } from 'rxjs';
+import { catchError, map, Observable, of } from 'rxjs';
 import { ManageSessionsStore } from '../store/manage-sessions.store';
 import { ViewScheduleService } from '../services/view-schedule.service';
 import { CourtScheduleSession } from '../model/view-schedule.model';
@@ -15,16 +15,16 @@ export const editSessionsGuard: CanActivateFn = (
 
   const sessionId = route.firstChild?.paramMap.get('id') ?? undefined;
   const sessions = router.getCurrentNavigation()?.extras?.state?.['sessions'] as
-    | CourtScheduleSession[]
-    | undefined;
+    CourtScheduleSession[] | undefined;
 
   if (sessionId) {
     return viewScheduleService.searchCourtSchedulesById(sessionId).pipe(
-      tap(([{ sessions }]) => {
-        store.setSelectedSessions([sessions[0]]);
-        store.setSelectedJudiciary(sessions[0].judiciaries ?? []);
+      map(([session]) => {
+        store.setSelectedSessions([session]);
+        store.setSelectedJudiciary(session.judiciaries ?? []);
+
+        return true;
       }),
-      map(() => true),
       catchError((err: HttpErrorResponse) => {
         store.handleError(err);
         return of(false);
