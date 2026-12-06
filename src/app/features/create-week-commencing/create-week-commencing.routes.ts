@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { Routes } from '@angular/router';
+import { CanDeactivateFn, Routes } from '@angular/router';
 import { OrganisationUnitsGuard, RotaBusinessTypesGuard } from '@cpp/reference-data';
 import { staleSessionGuardFactory } from '../../shared/guards/stale-session.guard';
 import { CourtSchedulerRoutes } from '../../app-routes';
@@ -7,7 +7,8 @@ import { CreateWeekCommencingStore } from './store/create-week-commencing.store'
 
 export enum CreateWeekCommencingRoutes {
   SESSION_DETAILS = 'session-details',
-  SUMMARY = 'summary'
+  SUMMARY = 'summary',
+  CONFIRMATION = 'confirmation'
 }
 
 const hasCourtAndBusinessType = staleSessionGuardFactory(
@@ -24,6 +25,18 @@ const hasSessionDetails = staleSessionGuardFactory(
   `/${CourtSchedulerRoutes.CREATE_WEEK_COMMENCING}`,
   'Create week commencing sessions'
 );
+
+const hasCreatedSessions = staleSessionGuardFactory(
+  () => inject(CreateWeekCommencingStore).isSessionsCreated(),
+  `/${CourtSchedulerRoutes.CREATE_WEEK_COMMENCING}`,
+  'Create week commencing sessions'
+);
+
+// Leaving the confirmation page ends the journey, so the sessions cannot be created again
+const resetJourneyOnLeave: CanDeactivateFn<unknown> = () => {
+  inject(CreateWeekCommencingStore).resetState();
+  return true;
+};
 
 export const createWeekCommencingRoutes: Routes = [
   {
@@ -56,6 +69,18 @@ export const createWeekCommencingRoutes: Routes = [
       import('./containers/summary/summary.container').then((c) => c.SummaryContainer),
     data: {
       title: 'Week commencing sessions summary | Common Platform'
+    }
+  },
+  {
+    path: CreateWeekCommencingRoutes.CONFIRMATION,
+    canActivate: [hasCreatedSessions],
+    canDeactivate: [resetJourneyOnLeave],
+    loadComponent: () =>
+      import('./containers/confirmation/confirmation.container').then(
+        (c) => c.ConfirmationContainer
+      ),
+    data: {
+      title: 'Sessions added | Common Platform'
     }
   }
 ];

@@ -1,0 +1,56 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ConfirmationContainer should match snapshot 1`] = `
+<confirmation-container
+  store={[Function Object]}
+  successMessage={[Function Function]}
+>
+  <confirmation-action-banner
+    title="Sessions added"
+  >
+    <pdk-grid
+      class="govuk-grid-row"
+      container=""
+    >
+      <pdk-grid
+        class="govuk-grid-column-two-thirds"
+        two-thirds=""
+      >
+        <pdk-panel
+          class="govuk-!-margin-bottom-4"
+          pdk-margin-bottom="4"
+          type="confirmation"
+        >
+          <div
+            class="govuk-panel govuk-panel--confirmation"
+          >
+            <h1
+              class="govuk-panel__title"
+            >
+              Sessions added
+            </h1>
+            <div
+              class="govuk-panel__body"
+            >
+               Week commencing sessions added to L3 Name for Crown Duration Business Type 1 
+            </div>
+          </div>
+        </pdk-panel>
+        <div
+          class="govuk-!-margin-top-4"
+          pdk-margin-top="4"
+        >
+          <button
+            class="govuk-button"
+            data-test-id="create-new-sessions-button"
+            pdk-button=""
+            type="button"
+          >
+             Create new week commencing sessions 
+          </button>
+        </div>
+      </pdk-grid>
+    </pdk-grid>
+  </confirmation-action-banner>
+</confirmation-container>
+`;

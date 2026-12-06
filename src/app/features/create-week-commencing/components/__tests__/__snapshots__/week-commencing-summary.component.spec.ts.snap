@@ -1,0 +1,184 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`WeekCommencingSummaryComponent should render correctly 1`] = `
+<week-commencing-summary
+  businessTypeLabel={[Function Function]}
+  changeCourtAndBusinessType={[Function OutputEmitterRef]}
+  changeSessionDetails={[Function OutputEmitterRef]}
+  courtCentre={[Function Function]}
+  sessionDetails={[Function Function]}
+>
+  <div
+    class="govuk-!-margin-bottom-8"
+    data-test-id="court-and-business-type-summary"
+    pdk-margin-bottom="8"
+  >
+    <h2
+      class="govuk-!-margin-bottom-0 govuk-heading-m"
+      pdk-margin-bottom="0"
+      pdk-typography="heading-medium"
+    >
+      Court and business type details
+    </h2>
+    <div
+      class="govuk-!-margin-bottom-4"
+      pdk-margin-bottom="4"
+    >
+      <a
+        class="govuk-link govuk-link--no-visited-state"
+        data-test-id="change-court-and-business-type-link"
+        href="javascript:void(0);"
+        pdk-link=""
+        unvisited=""
+      >
+        Change
+      </a>
+    </div>
+    <dl
+      class="pdk-summary-list"
+      pdk-summary-list=""
+    >
+      <div
+        class="pdk-summary-list__row"
+        pdk-summary-list-item=""
+      >
+        <dt
+          class="pdk-summary-list__key"
+          pdk-summary-list-key=""
+        >
+          Court
+        </dt>
+        <dd
+          class="pdk-summary-list__value"
+          data-test-id="court"
+          pdk-summary-list-value=""
+        >
+          L3 Name
+        </dd>
+      </div>
+      <div
+        class="pdk-summary-list__row"
+        pdk-summary-list-item=""
+      >
+        <dt
+          class="pdk-summary-list__key"
+          pdk-summary-list-key=""
+        >
+          Business type
+        </dt>
+        <dd
+          class="pdk-summary-list__value"
+          data-test-id="business-type"
+          pdk-summary-list-value=""
+        >
+          Crown Duration Business Type 1
+        </dd>
+      </div>
+    </dl>
+  </div><div
+    class="govuk-!-margin-bottom-8"
+    data-test-id="session-details-summary"
+    pdk-margin-bottom="8"
+  >
+    <h2
+      class="govuk-!-margin-bottom-0 govuk-heading-m"
+      pdk-margin-bottom="0"
+      pdk-typography="heading-medium"
+    >
+      Session details
+    </h2>
+    <div
+      class="govuk-!-margin-bottom-4"
+      pdk-margin-bottom="4"
+    >
+      <a
+        class="govuk-link govuk-link--no-visited-state"
+        data-test-id="change-session-details-link"
+        href="javascript:void(0);"
+        pdk-link=""
+        unvisited=""
+      >
+        Change
+      </a>
+    </div>
+    <dl
+      class="pdk-summary-list"
+      pdk-summary-list=""
+    >
+      <div
+        class="pdk-summary-list__row"
+        pdk-summary-list-item=""
+      >
+        <dt
+          class="pdk-summary-list__key"
+          pdk-summary-list-key=""
+        >
+          Start date
+        </dt>
+        <dd
+          class="pdk-summary-list__value"
+          data-test-id="start-date"
+          pdk-summary-list-value=""
+        >
+           7 December 2026 
+        </dd>
+      </div>
+      <div
+        class="pdk-summary-list__row"
+        pdk-summary-list-item=""
+      >
+        <dt
+          class="pdk-summary-list__key"
+          pdk-summary-list-key=""
+        >
+          End date
+        </dt>
+        <dd
+          class="pdk-summary-list__value"
+          data-test-id="end-date"
+          pdk-summary-list-value=""
+        >
+           26 December 2027 
+        </dd>
+      </div>
+      <div
+        class="pdk-summary-list__row"
+        pdk-summary-list-item=""
+      >
+        <dt
+          class="pdk-summary-list__key"
+          pdk-summary-list-key=""
+        >
+          Capacity per week
+        </dt>
+        <dd
+          class="pdk-summary-list__value"
+          data-test-id="capacity-days"
+          pdk-summary-list-value=""
+        >
+           5 
+          days
+        </dd>
+      </div>
+      <div
+        class="pdk-summary-list__row"
+        pdk-summary-list-item=""
+      >
+        <dt
+          class="pdk-summary-list__key"
+          pdk-summary-list-key=""
+        >
+          Overbooking allowed for these sessions
+        </dt>
+        <dd
+          class="pdk-summary-list__value"
+          data-test-id="overbooking"
+          pdk-summary-list-value=""
+        >
+           No 
+        </dd>
+      </div>
+    </dl>
+  </div>
+</week-commencing-summary>
+`;

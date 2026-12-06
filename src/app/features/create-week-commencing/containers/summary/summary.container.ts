@@ -1,13 +1,18 @@
-import { Component, inject } from '@angular/core';
-import { PdkBackLink, PdkGrid, PdkMarginDirective, PdkTypographyDirective } from '@cpp/pdk';
+import { Component, computed, inject, OnDestroy } from '@angular/core';
+import {
+  PdkBackLink,
+  PdkButton,
+  PdkErrorSummaryComponent,
+  PdkGrid,
+  PdkMarginDirective,
+  PdkTypographyDirective,
+  ValidationError
+} from '@cpp/pdk';
 import { CourtSchedulerRoutes } from '../../../../app-routes';
+import { WeekCommencingSummaryComponent } from '../../components/week-commencing-summary/week-commencing-summary.component';
 import { CreateWeekCommencingRoutes } from '../../create-week-commencing.routes';
 import { CreateWeekCommencingStore } from '../../store/create-week-commencing.store';
 
-/**
- * Placeholder destination for the "Continue" action of SPRDT-1589.
- * The summary is delivered by SPRDT-1590.
- */
 @Component({
   selector: 'summary-container',
   template: `
@@ -15,6 +20,9 @@ import { CreateWeekCommencingStore } from '../../store/create-week-commencing.st
       <a pdk-back-link pdk-margin-top="0" (click)="handleBackLink()" href="javascript:void(0);"
         >Back</a
       >
+      @if (errors().length > 0) {
+        <pdk-error-summary [errors]="errors()" focusOnChange pdk-margin-top="4" />
+      }
     </div>
     <pdk-grid container>
       <pdk-grid full>
@@ -22,17 +30,71 @@ import { CreateWeekCommencingStore } from '../../store/create-week-commencing.st
           Week commencing sessions summary for {{ store.businessTypeLabel() }}
         </h1>
       </pdk-grid>
+      <pdk-grid two-thirds>
+        <week-commencing-summary
+          [courtCentre]="store.courtCentre()"
+          [businessTypeLabel]="store.businessTypeLabel()"
+          [sessionDetails]="store.sessionDetails()"
+          (changeCourtAndBusinessType)="handleChangeCourtAndBusinessType()"
+          (changeSessionDetails)="handleChangeSessionDetails()"
+        />
+        <button
+          id="confirm-create-sessions-button"
+          type="button"
+          pdk-button
+          [disabled]="store.isCreatingSessions()"
+          (click)="handleConfirm()"
+          data-test-id="confirm-create-sessions-button"
+        >
+          Confirm and create sessions
+        </button>
+      </pdk-grid>
     </pdk-grid>
   `,
-  imports: [PdkBackLink, PdkGrid, PdkMarginDirective, PdkTypographyDirective]
+  imports: [
+    PdkBackLink,
+    PdkButton,
+    PdkErrorSummaryComponent,
+    PdkGrid,
+    PdkMarginDirective,
+    PdkTypographyDirective,
+    WeekCommencingSummaryComponent
+  ]
 })
-export class SummaryContainer {
+export class SummaryContainer implements OnDestroy {
   readonly store = inject(CreateWeekCommencingStore);
 
-  handleBackLink(): void {
+  readonly errors = computed<ValidationError[]>(() => {
+    const message = this.store.submissionError();
+    return message ? [{ id: 'confirm-create-sessions-button', message }] : [];
+  });
+
+  ngOnDestroy(): void {
+    this.store.clearSubmissionError();
+  }
+
+  handleConfirm(): void {
+    this.store.createSessions({
+      onCreateSuccess: () =>
+        this.store.navigateTo([
+          `/${CourtSchedulerRoutes.CREATE_WEEK_COMMENCING}`,
+          CreateWeekCommencingRoutes.CONFIRMATION
+        ])
+    });
+  }
+
+  handleChangeCourtAndBusinessType(): void {
+    this.store.navigateTo([`/${CourtSchedulerRoutes.CREATE_WEEK_COMMENCING}`]);
+  }
+
+  handleChangeSessionDetails(): void {
     this.store.navigateTo([
       `/${CourtSchedulerRoutes.CREATE_WEEK_COMMENCING}`,
       CreateWeekCommencingRoutes.SESSION_DETAILS
     ]);
+  }
+
+  handleBackLink(): void {
+    this.handleChangeSessionDetails();
   }
 }
