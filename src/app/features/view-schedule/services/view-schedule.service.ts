@@ -3,7 +3,7 @@ import { CppHttp } from '@cpp/core';
 import { Observable } from 'rxjs';
 import {
   AssignCourtroomErrorGroup,
-  CourtSchedule,
+  CourtScheduleByIdSession,
   CourtScheduleSession,
   SearchSchedulesPayload,
   ViewCourtSchedule
@@ -75,15 +75,23 @@ export class ViewScheduleService {
       );
   };
 
-  searchCourtSchedulesById = (courtScheduleId: string): Observable<CourtSchedule[]> => {
+  searchCourtSchedulesById = (courtScheduleId: string): Observable<CourtScheduleSession[]> => {
     const params = new HttpParams().set('ids', courtScheduleId);
     return this.api
-      .query<{ courtSchedules: CourtSchedule[] }>({
+      .query<{ courtSchedules: CourtScheduleByIdSession[] }>({
         url: '/listingcourtscheduler-api/rest/courtscheduler/sessions',
         requestType: 'application/vnd.courtscheduler.search.court-schedules-by-id+json',
         params
       })
-      .pipe(map(({ courtSchedules }) => courtSchedules));
+      .pipe(
+        map(({ courtSchedules }) =>
+          courtSchedules.map(({ overbookingAllowed, draft, ...session }) => ({
+            ...session,
+            isOverbookingAllowed: overbookingAllowed,
+            isDraft: draft
+          }))
+        )
+      );
   };
 
   private toHttpParams(params: any): HttpParams {
