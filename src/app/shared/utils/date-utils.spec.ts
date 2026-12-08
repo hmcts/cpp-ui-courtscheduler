@@ -2,6 +2,7 @@ import {
   addDaysToDate,
   getDisplayText,
   isDateNotMonday,
+  getNextMonday,
   isDateBetweenRange,
   getInsetLabel,
   getSundaysAfterStartDate,
@@ -58,6 +59,23 @@ describe('Date Utilities', () => {
     it('should return false for a date that is a Monday', () => {
       const date = new Date('2023-01-02'); // Monday
       expect(isDateNotMonday(date)).toBe(false);
+    });
+  });
+
+  describe('getNextMonday', () => {
+    it('should return the following Monday for a mid-week date', () => {
+      const date = new Date(2023, 0, 4); // Wednesday
+      expect(getNextMonday(date)).toEqual(new Date(2023, 0, 9));
+    });
+
+    it('should return the following Monday when the date is a Monday', () => {
+      const date = new Date(2023, 0, 2); // Monday
+      expect(getNextMonday(date)).toEqual(new Date(2023, 0, 9));
+    });
+
+    it('should return the next day when the date is a Sunday', () => {
+      const date = new Date(2023, 0, 8); // Sunday
+      expect(getNextMonday(date)).toEqual(new Date(2023, 0, 9));
     });
   });
 

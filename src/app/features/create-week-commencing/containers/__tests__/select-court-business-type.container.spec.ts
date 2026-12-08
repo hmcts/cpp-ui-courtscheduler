@@ -35,7 +35,7 @@ describe('SelectCourtBusinessTypeContainer', () => {
   let mockCreateWeekCommencingStore: {
     courtCentre: ReturnType<typeof signal<OrganisationUnit | null>>;
     businessType: ReturnType<typeof signal<RotaBusinessType | null>>;
-    setCourtAndBusinessType: jest.Mock;
+    selectCourtAndBusinessType: jest.Mock;
     resetState: jest.Mock;
     navigateTo: jest.Mock;
   };
@@ -48,7 +48,7 @@ describe('SelectCourtBusinessTypeContainer', () => {
     mockCreateWeekCommencingStore = {
       courtCentre: signal<OrganisationUnit | null>(null),
       businessType: signal<RotaBusinessType | null>(null),
-      setCourtAndBusinessType: jest.fn(),
+      selectCourtAndBusinessType: jest.fn(),
       resetState: jest.fn(),
       navigateTo: jest.fn()
     };
@@ -102,7 +102,7 @@ describe('SelectCourtBusinessTypeContainer', () => {
         rotaBusinessTypeCode: mockCrownDurationBusinessType.typeCode
       });
 
-      expect(mockCreateWeekCommencingStore.setCourtAndBusinessType).toHaveBeenCalledWith(
+      expect(mockCreateWeekCommencingStore.selectCourtAndBusinessType).toHaveBeenCalledWith(
         mockCrownCourtCentre,
         mockCrownDurationBusinessType
       );

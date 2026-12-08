@@ -14,23 +14,29 @@ import {
 import { CreateWeekCommencingStore } from '../store/create-week-commencing.store';
 import { SelectCourtBusinessTypeContainer } from '../containers/select-court-business-type/select-court-business-type.container';
 import { SessionDetailsContainer } from '../containers/session-details/session-details.container';
+import { SummaryContainer } from '../containers/summary/summary.container';
 
 describe('createWeekCommencingRoutes', () => {
   const selectCourtBusinessTypeRoute = createWeekCommencingRoutes.find((r) => r.path === '');
   const sessionDetailsRoute = createWeekCommencingRoutes.find(
     (r) => r.path === CreateWeekCommencingRoutes.SESSION_DETAILS
   );
+  const summaryRoute = createWeekCommencingRoutes.find(
+    (r) => r.path === CreateWeekCommencingRoutes.SUMMARY
+  );
 
   it('should define routes with correct paths and guards', () => {
-    expect.assertions(4);
+    expect.assertions(6);
 
-    expect(createWeekCommencingRoutes).toHaveLength(2);
+    expect(createWeekCommencingRoutes).toHaveLength(3);
     expect(selectCourtBusinessTypeRoute!.canActivate).toEqual([
       OrganisationUnitsGuard,
       RotaBusinessTypesGuard
     ]);
     expect(sessionDetailsRoute).toBeDefined();
     expect(sessionDetailsRoute!.canActivate).toHaveLength(1);
+    expect(summaryRoute).toBeDefined();
+    expect(summaryRoute!.canActivate).toHaveLength(1);
   });
 
   it('select court and business type route loadComponent should resolve SelectCourtBusinessTypeContainer', async () => {
@@ -43,6 +49,12 @@ describe('createWeekCommencingRoutes', () => {
     expect.assertions(1);
     const Resolved = await sessionDetailsRoute!.loadComponent!();
     expect(Resolved).toBe(SessionDetailsContainer);
+  });
+
+  it('summary route loadComponent should resolve SummaryContainer', async () => {
+    expect.assertions(1);
+    const Resolved = await summaryRoute!.loadComponent!();
+    expect(Resolved).toBe(SummaryContainer);
   });
 
   describe('session details guard', () => {
@@ -81,6 +93,59 @@ describe('createWeekCommencingRoutes', () => {
     it('should navigate to the stale session page when no court and business type are selected', () => {
       expect.assertions(2);
       hasCourtAndBusinessType.set(false);
+
+      expect(runGuard()).toBe(false);
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/stale-session'], {
+        state: {
+          redirectLink: '/create-week-commencing',
+          redirectLabel: 'Create week commencing sessions'
+        }
+      });
+    });
+  });
+
+  describe('summary guard', () => {
+    let mockRouter: { navigate: jest.Mock };
+    const hasCourtAndBusinessType = signal(false);
+    const hasSessionDetails = signal(false);
+    const guard = summaryRoute!.canActivate![0] as CanActivateFn;
+    const runGuard = () =>
+      TestBed.runInInjectionContext(() =>
+        guard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)
+      );
+
+    beforeEach(() => {
+      mockRouter = { navigate: jest.fn() };
+
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: Router, useValue: mockRouter },
+          {
+            provide: CreateWeekCommencingStore,
+            useValue: { hasCourtAndBusinessType, hasSessionDetails }
+          }
+        ],
+        teardown: { destroyAfterEach: false }
+      });
+    });
+
+    afterEach(() => {
+      jest.clearAllMocks();
+    });
+
+    it('should allow activation when court, business type and session details are set', () => {
+      expect.assertions(2);
+      hasCourtAndBusinessType.set(true);
+      hasSessionDetails.set(true);
+
+      expect(runGuard()).toBe(true);
+      expect(mockRouter.navigate).not.toHaveBeenCalled();
+    });
+
+    it('should navigate to the stale session page when no session details are set', () => {
+      expect.assertions(2);
+      hasCourtAndBusinessType.set(true);
+      hasSessionDetails.set(false);
 
       expect(runGuard()).toBe(false);
       expect(mockRouter.navigate).toHaveBeenCalledWith(['/stale-session'], {

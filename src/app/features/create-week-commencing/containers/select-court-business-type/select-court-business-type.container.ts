@@ -74,7 +74,7 @@ export class SelectCourtBusinessTypeContainer {
     const businessType =
       this.crownBusinessTypes()?.find(({ typeCode }) => typeCode === rotaBusinessTypeCode) ?? null;
 
-    this.store.setCourtAndBusinessType(courtCentre, businessType);
+    this.store.selectCourtAndBusinessType(courtCentre, businessType);
     this.store.navigateTo([
       `/${CourtSchedulerRoutes.CREATE_WEEK_COMMENCING}`,
       CreateWeekCommencingRoutes.SESSION_DETAILS

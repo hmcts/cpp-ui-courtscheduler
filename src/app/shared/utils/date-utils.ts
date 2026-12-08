@@ -23,6 +23,12 @@ export const isDateNotMonday = (date: Date): boolean => {
   return date.getDay() !== 1;
 };
 
+// Returns the next Monday strictly after the given date (a Monday returns the following Monday)
+export const getNextMonday = (date: Date = new Date()): Date => {
+  const daysUntilMonday = (DAYS_PER_WEEK + 1 - date.getDay()) % DAYS_PER_WEEK || DAYS_PER_WEEK;
+  return addDaysToDate(date, daysUntilMonday);
+};
+
 export const isDateNotFirstOfMonth = (date: Date): boolean => {
   const today = new Date();
   const todayNormalized = normalizeDate(today);
