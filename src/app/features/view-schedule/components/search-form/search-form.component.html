@@ -71,15 +71,22 @@
       <h2 pdk-typography="heading-medium" pdk-padding-top="8">Select date range</h2>
       <pdk-grid container>
         <pdk-grid one-third>
-          <pdk-form-field label="Start date" labelType="small">
-            <pdk-date-picker-input
+          <pdk-form-field
+            label="Start date"
+            labelType="small"
+            [errorMessages]="startDateErrorMessages"
+          >
+            <pdk-date-input
+              id="startDate"
               name="startDate"
+              picker
               required
               [isDateDisabled]="isDateNotMonday"
+              [dayOfWeek]="monday"
               [ngModel]="formValues.startDate"
               (ngModelChange)="handleStartDateChange($event)"
-            >
-            </pdk-date-picker-input>
+              data-test-id="start-date"
+            />
 
             @if (startDateLabel) {
               <pdk-inset-text>
@@ -89,16 +96,19 @@
           </pdk-form-field>
         </pdk-grid>
         <pdk-grid one-third>
-          <pdk-form-field label="End date" labelType="small">
-            <pdk-date-picker-input
+          <pdk-form-field label="End date" labelType="small" [errorMessages]="endDateErrorMessages">
+            <pdk-date-input
+              id="endDate"
               name="endDate"
+              picker
               required
               [isDateDisabled]="isDateDisabled"
-              [minDate]="formValues.minEndDate"
+              [dayOfWeek]="sunday"
+              [minDate]="minEndDate"
               [ngModel]="formValues.endDate"
               (ngModelChange)="handleEndDateChange($event)"
-            >
-            </pdk-date-picker-input>
+              data-test-id="end-date"
+            />
 
             @if (endDateLabel) {
               <pdk-inset-text>
