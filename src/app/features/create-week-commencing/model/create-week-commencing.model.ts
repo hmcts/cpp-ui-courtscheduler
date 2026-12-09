@@ -24,3 +24,15 @@ export interface WeekCommencingSessionDetails {
 export const MIN_CAPACITY_DAYS = 1;
 export const MAX_CAPACITY_DAYS = 999;
 export const MAX_DURATION_IN_YEARS = 3;
+
+// Capacity is sent to the API in minutes, a court day being 6 hours
+export const MINUTES_PER_DAY = 360;
+
+export interface CreateWeekCommencingSessionsPayload {
+  courtCentreId: string;
+  businessType: RotaBusinessTypeCode;
+  startDate: string;
+  endDate: string;
+  capacityInMinutes: number;
+  isOverbookingAllowed: boolean;
+}
