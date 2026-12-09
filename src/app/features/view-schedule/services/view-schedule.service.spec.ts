@@ -5,7 +5,11 @@ import { HttpParams, HttpResponse } from '@angular/common/http';
 import { of } from 'rxjs';
 import { cold } from 'jasmine-marbles';
 import { SearchSchedulesPayload, ViewCourtSchedule } from '../model/view-schedule.model';
-import { mockCourtScheduleResponse, mockSearchSchedulesPayload } from '../../../shared';
+import {
+  mockCourtScheduleResponse,
+  mockCourtScheduleSession,
+  mockSearchSchedulesPayload
+} from '../../../shared';
 
 describe('ViewScheduleService', () => {
   let service: ViewScheduleService;
@@ -85,6 +89,27 @@ describe('ViewScheduleService', () => {
       url: '/listingcourtscheduler-api/rest/courtscheduler/courtschedule/delete',
       requestType: 'application/vnd.courtscheduler.delete+json',
       body: sessionsToRemovePayload
+    });
+  });
+
+  it('should call api.query with correct parameters when searchCourtSchedulesById is called', () => {
+    const response = {
+      courtSchedules: [{ ...mockCourtScheduleSession, overbookingAllowed: true, draft: true }]
+    };
+    const params = new HttpParams().set('ids', 'id1');
+
+    api.query = jasmine.createSpy('searchCourtSchedulesById').and.returnValue(of(response));
+
+    const expected = cold('(a|)', {
+      a: [{ ...mockCourtScheduleSession, isOverbookingAllowed: true, isDraft: true }]
+    });
+    const result = service.searchCourtSchedulesById('id1');
+
+    expect(result).toBeObservable(expected);
+    expect(api.query).toHaveBeenCalledWith({
+      url: '/listingcourtscheduler-api/rest/courtscheduler/sessions',
+      requestType: 'application/vnd.courtscheduler.search.court-schedules-by-id+json',
+      params
     });
   });
 

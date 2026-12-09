@@ -53,6 +53,14 @@ export interface CourtSchedule {
   sessions: CourtScheduleSession[];
 }
 
+export interface CourtScheduleByIdSession extends Omit<
+  CourtScheduleSession,
+  'isOverbookingAllowed' | 'isDraft'
+> {
+  overbookingAllowed?: boolean;
+  draft?: boolean;
+}
+
 export interface ViewCourtSchedule {
   courtSchedules: CourtSchedule[];
   bannerMessage?: BannerMessage;

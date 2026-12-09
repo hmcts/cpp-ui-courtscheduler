@@ -7,7 +7,7 @@ import { editSessionsGuard } from './edit-sessions.guard';
 import { ManageSessionsStore } from '../store/manage-sessions.store';
 import { ViewScheduleService } from '../services/view-schedule.service';
 import { mockCourtScheduleSession } from '../../../shared';
-import { CourtSchedule } from '../model/view-schedule.model';
+import { CourtScheduleSession } from '../model/view-schedule.model';
 
 describe('editSessionsGuard', () => {
   let manageSessionsStore: {
@@ -19,11 +19,7 @@ describe('editSessionsGuard', () => {
   let viewScheduleService: { searchCourtSchedulesById: jest.Mock };
   let router: { getCurrentNavigation: jest.Mock };
 
-  const mockCourtSchedule: CourtSchedule = {
-    courtRoomId: 'room-1',
-    courtRoomName: 'Courtroom 1',
-    sessions: [{ ...mockCourtScheduleSession, judiciaries: [] }]
-  };
+  const mockSession: CourtScheduleSession = { ...mockCourtScheduleSession, judiciaries: [] };
 
   const buildRoute = (sessionId: string | null = null): ActivatedRouteSnapshot =>
     ({
@@ -88,7 +84,7 @@ describe('editSessionsGuard', () => {
 
   describe('when sessionId is present', () => {
     it('should return an Observable that emits true on success', (done) => {
-      viewScheduleService.searchCourtSchedulesById.mockReturnValue(of([mockCourtSchedule]));
+      viewScheduleService.searchCourtSchedulesById.mockReturnValue(of([mockSession]));
 
       (runGuard(buildRoute('session-123')) as any).subscribe((val: boolean) => {
         expect(val).toBe(true);
@@ -97,7 +93,7 @@ describe('editSessionsGuard', () => {
     });
 
     it('should call searchCourtSchedulesById with the sessionId', (done) => {
-      viewScheduleService.searchCourtSchedulesById.mockReturnValue(of([mockCourtSchedule]));
+      viewScheduleService.searchCourtSchedulesById.mockReturnValue(of([mockSession]));
 
       (runGuard(buildRoute('session-123')) as any).subscribe(() => {
         expect(viewScheduleService.searchCourtSchedulesById).toHaveBeenCalledWith('session-123');
@@ -106,18 +102,16 @@ describe('editSessionsGuard', () => {
     });
 
     it('should call setSelectedSessions with the first session', (done) => {
-      viewScheduleService.searchCourtSchedulesById.mockReturnValue(of([mockCourtSchedule]));
+      viewScheduleService.searchCourtSchedulesById.mockReturnValue(of([mockSession]));
 
       (runGuard(buildRoute('session-123')) as any).subscribe(() => {
-        expect(manageSessionsStore.setSelectedSessions).toHaveBeenCalledWith([
-          mockCourtSchedule.sessions[0]
-        ]);
+        expect(manageSessionsStore.setSelectedSessions).toHaveBeenCalledWith([mockSession]);
         done();
       });
     });
 
     it('should call setSelectedJudiciary with empty array when session has no judiciaries', (done) => {
-      viewScheduleService.searchCourtSchedulesById.mockReturnValue(of([mockCourtSchedule]));
+      viewScheduleService.searchCourtSchedulesById.mockReturnValue(of([mockSession]));
 
       (runGuard(buildRoute('session-123')) as any).subscribe(() => {
         expect(manageSessionsStore.setSelectedJudiciary).toHaveBeenCalledWith([]);
@@ -127,11 +121,11 @@ describe('editSessionsGuard', () => {
 
     it('should call setSelectedJudiciary with session judiciaries when present', (done) => {
       const judiciary = { id: 'j1' } as any;
-      const scheduleWithJudiciary: CourtSchedule = {
-        ...mockCourtSchedule,
-        sessions: [{ ...mockCourtSchedule.sessions[0], judiciaries: [judiciary] }]
+      const sessionWithJudiciary: CourtScheduleSession = {
+        ...mockSession,
+        judiciaries: [judiciary]
       };
-      viewScheduleService.searchCourtSchedulesById.mockReturnValue(of([scheduleWithJudiciary]));
+      viewScheduleService.searchCourtSchedulesById.mockReturnValue(of([sessionWithJudiciary]));
 
       (runGuard(buildRoute('session-123')) as any).subscribe(() => {
         expect(manageSessionsStore.setSelectedJudiciary).toHaveBeenCalledWith([judiciary]);
