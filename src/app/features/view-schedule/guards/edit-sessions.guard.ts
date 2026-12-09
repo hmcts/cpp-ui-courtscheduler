@@ -19,9 +19,9 @@ export const editSessionsGuard: CanActivateFn = (
 
   if (sessionId) {
     return viewScheduleService.searchCourtSchedulesById(sessionId).pipe(
-      tap(([{ sessions }]) => {
-        store.setSelectedSessions([sessions[0]]);
-        store.setSelectedJudiciary(sessions[0].judiciaries ?? []);
+      tap(([session]) => {
+        store.setSelectedSessions([session]);
+        store.setSelectedJudiciary(session.judiciaries ?? []);
       }),
       map(() => true),
       catchError((err: HttpErrorResponse) => {
