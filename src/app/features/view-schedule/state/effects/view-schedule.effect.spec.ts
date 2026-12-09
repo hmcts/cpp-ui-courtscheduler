@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { provideMockStore } from '@ngrx/store/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Observable } from 'rxjs';
 import { cold, hot } from 'jasmine-marbles';
 import { Action } from '@ngrx/store';
@@ -77,7 +77,8 @@ describe('ViewScheduleEffects', () => {
         sessionEndDate: searchFormValues.endDate,
         courtCentreId: searchFormValues.courtCentre.id,
         businessType: searchFormValues.businessType,
-        courtRoomId: searchFormValues.courtroomId
+        courtRoomId: searchFormValues.courtroomId,
+        isWeekCommencing: false
       };
 
       viewScheduleService.searchSchedules = jest.fn().mockReturnValueOnce(response$);
@@ -86,6 +87,26 @@ describe('ViewScheduleEffects', () => {
 
       expect(effects.searchSchedules$).toBeObservable(expected$);
       expect(viewScheduleService.searchSchedules).toHaveBeenCalledWith(payload);
+    });
+
+    it('should not filter out week commencing sessions for a Crown Court search', () => {
+      TestBed.inject(MockStore).setState({
+        viewSchedule: { jurisdiction: JurisdictionType.CROWN }
+      });
+      const searchFormValues = mockSearchFormValues;
+      const action = ViewScheduleActions.searchSchedules({ searchFormValues });
+
+      actions$ = hot('-a', { a: action });
+      viewScheduleService.searchSchedules = jest
+        .fn()
+        .mockReturnValueOnce(cold('-b|', { b: { courtSchedules: [] } }));
+
+      expect(effects.searchSchedules$).toBeObservable(
+        cold('--b', { b: ViewScheduleActions.searchSchedulesSuccess({ courtSchedules: [] }) })
+      );
+      expect(viewScheduleService.searchSchedules).toHaveBeenCalledWith(
+        expect.objectContaining({ isWeekCommencing: undefined })
+      );
     });
 
     it('should return apiError action on failure', () => {

@@ -9,8 +9,9 @@ import {
   viewChild
 } from '@angular/core';
 import {
+  ErrorMessageConfig,
   PdkButton,
-  PdkDatePicker,
+  PdkDateInput,
   PdkForm,
   PdkGrid,
   PdkInsetTextComponent,
@@ -28,6 +29,7 @@ import {
   RotaBusinessTypeSelectComponent
 } from '@cpp/reference-data';
 import * as dateUtils from '../../../../shared/utils/date-utils';
+import { DayOfWeekValidator } from '../../../../shared/validators/day-of-week.validator';
 
 import {
   DAYS_TO_NEXT_SUNDAY,
@@ -39,6 +41,10 @@ import { SearchFormValues } from '../../model/view-schedule.model';
 import { FormsModule, NgForm } from '@angular/forms';
 import { JurisdictionType } from '../../../../shared/model/jurisdiction';
 import { NgTemplateOutlet } from '@angular/common';
+
+const MONDAY = 1;
+const SUNDAY = 0;
+
 @Component({
   selector: 'search-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,7 +60,7 @@ import { NgTemplateOutlet } from '@angular/common';
   imports: [
     FormsModule,
     PdkButton,
-    PdkDatePicker,
+    PdkDateInput,
     PdkForm,
     PdkGrid,
     PdkInsetTextComponent,
@@ -66,7 +72,8 @@ import { NgTemplateOutlet } from '@angular/common';
     OrganisationUnitAutosuggestComponent,
     SelectJurisdictionComponent,
     NgTemplateOutlet,
-    RotaBusinessTypeSelectComponent
+    RotaBusinessTypeSelectComponent,
+    DayOfWeekValidator
   ]
 })
 export class SearchFormComponent {
@@ -98,6 +105,24 @@ export class SearchFormComponent {
 
   startDateLabel: string = '';
   endDateLabel: string = '';
+
+  readonly monday = MONDAY;
+  readonly sunday = SUNDAY;
+
+  readonly startDateErrorMessages: ErrorMessageConfig[] = [
+    { rule: 'required', message: 'Enter a start date' },
+    { rule: 'dayOfWeek', message: 'Start date must be a Monday' }
+  ];
+
+  readonly endDateErrorMessages: ErrorMessageConfig[] = [
+    { rule: 'required', message: 'Enter an end date' },
+    { rule: 'minDate', message: 'End date must be on or after the Sunday of the start date week' },
+    { rule: 'dayOfWeek', message: 'End date must be a Sunday' }
+  ];
+
+  get minEndDate(): string | null {
+    return this.formValues.minEndDate ? dateUtils.formatDate(this.formValues.minEndDate) : null;
+  }
 
   constructor() {
     effect(() => {
@@ -167,22 +192,31 @@ export class SearchFormComponent {
     this.endDateLabel = dateUtils.getInsetLabel(new Date(endDate));
   }
 
-  handleStartDateChange = (startDate: string): void => {
-    if (startDate) {
-      const startDateParsed = new Date(startDate);
+  handleStartDateChange = (startDate: string | null): void => {
+    if (!dateUtils.inValidFormat(startDate)) {
+      this.formValues.startDate = startDate || null;
+      this.startDateLabel = '';
+      return;
+    }
+
+    const startDateParsed = new Date(startDate);
+    this.formValues.startDate = startDate;
+    this.startDateLabel = dateUtils.getInsetLabel(startDateParsed);
+
+    // A typed date that is not a Monday shows the dayOfWeek error and leaves the end date as it is
+    if (!dateUtils.isDateNotMonday(dateUtils.normalizeDate(startDateParsed))) {
       const endDate = dateUtils.addDaysToDate(startDateParsed, DAYS_TO_NEXT_SUNDAY);
-      this.formValues.startDate = dateUtils.parseDateToString(startDate);
       this.formValues.endDate = dateUtils.parseDateToString(endDate);
       this.formValues.minEndDate = endDate;
-      this.updateDateLabels(this.formValues.startDate, this.formValues.endDate);
+      this.endDateLabel = dateUtils.getInsetLabel(endDate);
     }
   };
 
-  handleEndDateChange = (endDate: string): void => {
-    if (endDate) {
-      this.formValues.endDate = endDate;
-      this.endDateLabel = dateUtils.getInsetLabel(new Date(endDate));
-    }
+  handleEndDateChange = (endDate: string | null): void => {
+    this.formValues.endDate = endDate || null;
+    this.endDateLabel = dateUtils.inValidFormat(endDate)
+      ? dateUtils.getInsetLabel(new Date(endDate))
+      : '';
   };
 
   handleSubmitForm(values: SearchFormValues): void {

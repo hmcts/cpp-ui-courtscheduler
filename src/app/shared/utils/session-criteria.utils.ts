@@ -127,6 +127,25 @@ export function getAlreadyAssignedSessionIds(
     .map((session) => session.courtScheduleId);
 }
 
+export function isWeekCommencingSession(session: CourtScheduleSession): boolean {
+  return session.isWeekCommencing === true;
+}
+
+/**
+ * Filters the selected sessions to find week commencing sessions,
+ * which cannot be assigned to a courtroom
+ */
+export function getWeekCommencingSessionIds(
+  sessions: CourtScheduleSession[],
+  selectedIds: string[]
+): string[] {
+  return sessions
+    .filter(
+      (session) => selectedIds.includes(session.courtScheduleId) && isWeekCommencingSession(session)
+    )
+    .map((session) => session.courtScheduleId);
+}
+
 /**
  * Gets sessions that can be assigned a courtroom, categorized by eligibility
  * Rules:

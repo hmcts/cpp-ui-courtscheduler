@@ -1,4 +1,5 @@
 import { SortOrder } from '@cpp/pdk';
+import { isWeekCommencingSession } from './session-criteria.utils';
 import { Session, SessionSortFieldsKeys } from '../model/session';
 import {
   CourtScheduleSession,
@@ -43,11 +44,9 @@ export const sortSessions = <S extends Session | CourtScheduleSession>(
         break;
 
       case 'isDraft':
-        // false (Assigned) = 0, true (Draft) = 1
-        // This means Assigned comes before Draft in ascending order
-        const isDraftA = getIsDraft(sessionA) ?? false;
-        const isDraftB = getIsDraft(sessionB) ?? false;
-        comparison = Number(isDraftA) - Number(isDraftB);
+        // Assigned = 0, Draft = 1, Week commencing = 2
+        // This means Assigned, then Draft, then Week commencing in ascending order
+        comparison = getStatusSortOrder(sessionA) - getStatusSortOrder(sessionB);
         break;
 
       default:
@@ -113,9 +112,30 @@ const getSessionDate = (session: Session | CourtScheduleSession): string | undef
   return undefined;
 };
 
+const getStatusSortOrder = (session: Session | CourtScheduleSession): number => {
+  if ('isWeekCommencing' in session && session.isWeekCommencing) {
+    return 2;
+  }
+  return Number(getIsDraft(session) ?? false);
+};
+
 const getIsDraft = (session: Session | CourtScheduleSession): boolean | undefined => {
   if ('isDraft' in session) {
     return session.isDraft;
   }
   return undefined;
+};
+
+/**
+ * Default order for the list of sessions: by date, keeping the order received for sessions on
+ * the same date, except that fixed date sessions come before week commencing sessions
+ */
+export const sortByDateWithFixedDateFirst = (
+  sessions: CourtScheduleSession[]
+): CourtScheduleSession[] => {
+  return [...sessions].sort(
+    (sessionA, sessionB) =>
+      compareValues(sessionA.sessionDate, sessionB.sessionDate) ||
+      Number(isWeekCommencingSession(sessionA)) - Number(isWeekCommencingSession(sessionB))
+  );
 };

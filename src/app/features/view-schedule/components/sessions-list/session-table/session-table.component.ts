@@ -25,7 +25,8 @@ import { FormatTimePipe } from '../../../../../shared/pipes/format-time.pipe';
 import {
   canBeAssigned,
   canBeEdited,
-  canBeRemoved
+  canBeRemoved,
+  isWeekCommencingSession
 } from '../../../../../shared/utils/session-criteria.utils';
 import * as sessionUtils from '../../../../../shared/utils/sessions-sort-utils';
 import {
@@ -116,6 +117,8 @@ export class SessionTableComponent {
   readonly selectionContext = input<SelectionContext>('remove');
   /** IDs of sessions that are ineligible for the current action (shown with validation error styling) */
   readonly ineligibleSessionIds = input<string[]>([]);
+  /** The validation rule the ineligible sessions failed, used for their row label */
+  readonly ineligibleRule = input<string | null>(null);
 
   readonly onAction = output<{ session: CourtScheduleSession; action: string }>();
   readonly onSelectAllChange = output<SelectAllSessionsEvent>();
@@ -132,7 +135,7 @@ export class SessionTableComponent {
 
   readonly sortedSessions = computed(() => {
     const field = this.currentSortField();
-    if (!field) return this.sessions();
+    if (!field) return sessionUtils.sortByDateWithFixedDateFirst(this.sessions());
     return sessionUtils.sortSessions(
       this.sessions(),
       field,
@@ -151,6 +154,17 @@ export class SessionTableComponent {
     const eligibleIds = this.eligibleSessionIds();
     if (eligibleIds.length === 0) return false;
     return eligibleIds.every((id) => this.allSelectedSessionIds().includes(id));
+  });
+
+  readonly ineligibleLabel = computed(() => {
+    switch (this.ineligibleRule()) {
+      case 'ineligibleWeekCommencing':
+        return 'Session is a week commencing session and cannot be assigned to a courtroom';
+      case 'ineligibleWeekCommencingJudiciary':
+        return 'Session is a week commencing session and cannot be assigned judiciary';
+      default:
+        return 'Session is already assigned to a courtroom';
+    }
   });
 
   handleSort(field: CourtScheduleSessionSortFieldsKeys, sortOrder: string) {
@@ -186,5 +200,12 @@ export class SessionTableComponent {
   }
   isIneligible(session: CourtScheduleSession): boolean {
     return this.ineligibleSessionIds().includes(session.courtScheduleId);
+  }
+
+  getStatusLabel(session: CourtScheduleSession): string {
+    if (isWeekCommencingSession(session)) {
+      return 'Week commencing';
+    }
+    return session.isDraft ? 'Draft' : 'Assigned';
   }
 }
