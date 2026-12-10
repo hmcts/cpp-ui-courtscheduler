@@ -4,7 +4,10 @@ import {
   BulkActionType,
   CourtScheduleSession
 } from '../../features/view-schedule/model/view-schedule.model';
-import { getAlreadyAssignedSessionIds } from '../utils/session-criteria.utils';
+import {
+  getAlreadyAssignedSessionIds,
+  getWeekCommencingSessionIds
+} from '../utils/session-criteria.utils';
 
 export interface IneligibleSessionsError {
   rule: string;
@@ -40,7 +43,8 @@ export class IneligibleSessionsValidatorDirective implements Validator {
   }
 
   validate(control: AbstractControl): ValidationErrors | null {
-    if (this.validatorAction() !== BulkActionType.ASSIGN) {
+    const action = this.validatorAction();
+    if (action !== BulkActionType.ASSIGN && action !== BulkActionType.ASSIGN_JUDICIARY) {
       this.ineligibleError.set(null);
       return null;
     }
@@ -49,6 +53,22 @@ export class IneligibleSessionsValidatorDirective implements Validator {
     const allSessions = this.ineligibleSessionsValidator();
 
     if (!selectedIds.length || !allSessions.length) {
+      this.ineligibleError.set(null);
+      return null;
+    }
+
+    const weekCommencingIds = getWeekCommencingSessionIds(allSessions, selectedIds);
+
+    if (weekCommencingIds.length > 0) {
+      const rule =
+        action === BulkActionType.ASSIGN_JUDICIARY
+          ? 'ineligibleWeekCommencingJudiciary'
+          : 'ineligibleWeekCommencing';
+      this.ineligibleError.set({ rule, ids: weekCommencingIds });
+      return { [rule]: true };
+    }
+
+    if (action === BulkActionType.ASSIGN_JUDICIARY) {
       this.ineligibleError.set(null);
       return null;
     }

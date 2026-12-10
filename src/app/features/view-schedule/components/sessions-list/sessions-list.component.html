@@ -12,6 +12,16 @@
       labelType="small"
       [errorMessages]="[
         {
+          rule: 'ineligibleWeekCommencing',
+          message:
+            'One or more selected sessions are week commencing sessions and cannot be assigned to a courtroom'
+        },
+        {
+          rule: 'ineligibleWeekCommencingJudiciary',
+          message:
+            'One or more selected sessions are week commencing sessions and cannot be assigned judiciary'
+        },
+        {
           rule: 'ineligibleAssigned',
           message: 'One or more selected sessions are already assigned to a courtroom'
         }
@@ -32,6 +42,7 @@
           [config]="tableConfig()"
           [selectionContext]="isAssignView() ? 'assign' : 'remove'"
           [ineligibleSessionIds]="ineligibleSessionIds()"
+          [ineligibleRule]="ineligibleRule()"
           (onAction)="handleTableAction($event)"
           (onSelectAllChange)="handleSelectAllSessions($event)"
         />

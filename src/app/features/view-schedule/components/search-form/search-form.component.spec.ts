@@ -90,6 +90,54 @@ describe('SearchFormComponent', () => {
     expect(component.submitForm.emit).toHaveBeenCalledWith(formValues);
   });
 
+  it('should keep a typed date that is not complete without changing the end date', () => {
+    component.handleStartDateChange('2024-07-01');
+
+    component.handleStartDateChange('2024-07');
+
+    expect(component.formValues.startDate).toBe('2024-07');
+    expect(component.startDateLabel).toBe('');
+    expect(component.formValues.endDate).toBe('2024-07-07');
+    expect(component.endDateLabel).toBe('Selected day: Sunday');
+  });
+
+  it('should clear the start date when the input is emptied', () => {
+    component.handleStartDateChange('2024-07-01');
+
+    component.handleStartDateChange(null);
+
+    expect(component.formValues.startDate).toBeNull();
+    expect(component.startDateLabel).toBe('');
+  });
+
+  it('should not move the end date when the typed start date is not a Monday', () => {
+    component.handleStartDateChange('2024-07-01');
+
+    component.handleStartDateChange('2024-07-03');
+
+    expect(component.formValues.startDate).toBe('2024-07-03');
+    expect(component.startDateLabel).toBe('Selected day: Wednesday');
+    expect(component.formValues.endDate).toBe('2024-07-07');
+    expect(component.minEndDate).toBe('2024-07-07');
+  });
+
+  it('should clear the end date label when the end date is emptied', () => {
+    component.handleEndDateChange('2024-07-14');
+
+    component.handleEndDateChange(null);
+
+    expect(component.formValues.endDate).toBeNull();
+    expect(component.endDateLabel).toBe('');
+  });
+
+  it('should give the minimum end date as a yyyy-MM-dd string', () => {
+    expect(component.minEndDate).toBeNull();
+
+    component.formValues.minEndDate = new Date(2024, 6, 7);
+
+    expect(component.minEndDate).toBe('2024-07-07');
+  });
+
   it('should disable non-Monday dates', () => {
     const date = new Date('2024-07-02'); // Not a Monday
     expect(component.isDateNotMonday(date)).toBe(true);
