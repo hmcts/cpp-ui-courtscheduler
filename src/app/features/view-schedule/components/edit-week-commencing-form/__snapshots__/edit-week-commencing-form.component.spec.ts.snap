@@ -1,0 +1,162 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`EditWeekCommencingFormComponent should render correctly 1`] = `
+<edit-week-commencing-form
+  capacityDays={[Function Function]}
+  capacityErrorMessages={[Function Array]}
+  crownJurisdiction={[Function String]}
+  errors={[Function OutputEmitterRef]}
+  hearingsBooked={[Function Function]}
+  isWeekCommencingBusinessType={[Function Function]}
+  maxCapacityDays={[Function Number]}
+  minCapacityDays={[Function Number]}
+  sessionToEdit={[Function Function]}
+  submitForm={[Function OutputEmitterRef]}
+>
+  <form
+    class="ng-untouched ng-pristine ng-valid"
+    data-test-id="edit-week-commencing-form"
+    novalidate=""
+    pdk-form=""
+  >
+    <h2
+      class="govuk-heading-m"
+      pdk-typography="heading-medium"
+    >
+      Business type details
+    </h2>
+    <pdk-grid
+      class="govuk-grid-row"
+      container=""
+    >
+      <pdk-grid
+        class="govuk-!-padding-left-0 govuk-grid-column-full"
+        full=""
+        pdk-padding-left="0"
+      >
+        <pdk-grid
+          class="govuk-grid-column-one-half"
+          one-half=""
+        >
+          <pdk-form-field
+            label="Select business type"
+            labeltype="small"
+          >
+            <pdk-form-group
+              class="pdk-form-group"
+            >
+              <label
+                class="govuk-label govuk-label--s"
+                for="businessType"
+              >
+                 Select business type 
+              </label>
+              <cpp-rota-business-type-select
+                class="ng-untouched ng-pristine ng-valid"
+                data-test-id="business-type-select"
+                id="businessType"
+                justified=""
+                name="businessType"
+                required=""
+              >
+                <pdk-select>
+                  <select
+                    class="govuk-select pdk-select--justified"
+                    id="businessType"
+                    name="businessType"
+                    required=""
+                  >
+                    <option
+                      value="003"
+                    >
+                       Crown Duration Business Type 1 
+                    </option>
+                  </select>
+                </pdk-select>
+              </cpp-rota-business-type-select>
+            </pdk-form-group>
+          </pdk-form-field>
+        </pdk-grid>
+        <pdk-grid
+          class="govuk-grid-column-one-half"
+          one-half=""
+        />
+      </pdk-grid>
+    </pdk-grid>
+    <h2
+      class="govuk-heading-m"
+      pdk-typography="heading-medium"
+    >
+      Session details
+    </h2>
+    <pdk-form-field
+      hinttext="Enter the number of days"
+      label="Capacity per week"
+      labeltype="small"
+    >
+      <pdk-form-group
+        class="pdk-form-group"
+      >
+        <label
+          class="govuk-label govuk-label--s"
+          for="capacityDays"
+        >
+           Capacity per week 
+        </label>
+        <pdk-hint
+          class="govuk-hint"
+        >
+          <div>
+             Enter the number of days 
+          </div>
+        </pdk-hint>
+        <input
+          class="ng-untouched ng-pristine ng-valid govuk-input govuk-input--width-3"
+          data-test-id="capacity-days"
+          id="capacityDays"
+          max="999"
+          min="1"
+          name="capacityDays"
+          pattern="[0-9]*"
+          pdk-text-input=""
+          required=""
+          type="number"
+        />
+      </pdk-form-group>
+    </pdk-form-field>
+    <pdk-checkbox
+      checkboxtype="small"
+      class="govuk-checkboxes govuk-checkboxes--small ng-untouched ng-pristine ng-valid"
+      data-test-id="overbooking-checkbox"
+      name="isOverbookingAllowed"
+    >
+      <div
+        class="govuk-checkboxes__item"
+      >
+        <input
+          class="govuk-checkboxes__input"
+          id="pdk-checkbox-GENERATED_ID"
+          name="isOverbookingAllowed"
+          type="checkbox"
+          value="true"
+        />
+        <label
+          class="govuk-label govuk-checkboxes__label"
+          for="pdk-checkbox-GENERATED_ID"
+        >
+           Overbooking allowed for these sessions 
+        </label>
+      </div>
+    </pdk-checkbox>
+    <button
+      class="govuk-!-margin-top-6 govuk-button"
+      data-test-id="continue-button"
+      pdk-button=""
+      pdk-margin-top="6"
+      type="submit"
+    >
+       Continue 
+    </button>
+  </form>
+</edit-week-commencing-form>
+`;

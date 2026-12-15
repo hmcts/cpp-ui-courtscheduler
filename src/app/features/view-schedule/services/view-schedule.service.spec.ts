@@ -92,6 +92,26 @@ describe('ViewScheduleService', () => {
     });
   });
 
+  it('should call api.command with correct parameters when updateWeekCommencingSession is called', () => {
+    const payload = {
+      courtScheduleId: 'id',
+      businessType: 'BT',
+      capacityInMinutes: 720,
+      isOverbookingAllowed: true
+    };
+    const response = new HttpResponse({ status: 202 });
+    api.command = jest.fn().mockReturnValue(of(response));
+
+    const result = service.updateWeekCommencingSession(payload);
+
+    expect(result).toBeObservable(cold('(a|)', { a: response }));
+    expect(api.command).toHaveBeenCalledWith({
+      url: '/listingcourtscheduler-api/rest/courtscheduler/session/weekCommencing',
+      requestType: 'application/vnd.courtscheduler.update-week-commencing.session+json',
+      body: payload
+    });
+  });
+
   it('should call api.query with correct parameters when searchCourtSchedulesById is called', () => {
     const response = {
       courtSchedules: [{ ...mockCourtScheduleSession, overbookingAllowed: true, draft: true }]

@@ -4,7 +4,7 @@ import { of, throwError } from 'rxjs';
 import { ManageSessionsStore } from './manage-sessions.store';
 import { ViewScheduleService } from '../services/view-schedule.service';
 import { mockCourtScheduleSession } from '../../../shared';
-import { EditSessionFormValues } from '../model/view-schedule.model';
+import { EditSessionFormValues, EditWeekCommencingFormValues } from '../model/view-schedule.model';
 import { provideCppCoreHttpServices } from '@cpp/core';
 import { provideMockStore } from '@ngrx/store/testing';
 import { JudiciarySessionAssignmentService } from '../../judiciary-session-assignment/services/judiciary-session-assignment.service';
@@ -13,7 +13,9 @@ import { ExtendedJudicialMember } from '../../../shared';
 
 describe('ManageSessionsStore', () => {
   let store: InstanceType<typeof ManageSessionsStore>;
-  let viewScheduleService: jest.Mocked<Pick<ViewScheduleService, 'updateSession'>>;
+  let viewScheduleService: jest.Mocked<
+    Pick<ViewScheduleService, 'updateSession' | 'updateWeekCommencingSession'>
+  >;
   let assignmentService: jest.Mocked<
     Pick<JudiciarySessionAssignmentService, 'assignJudiciaries' | 'removeAllJudiciaries'>
   >;
@@ -31,7 +33,7 @@ describe('ManageSessionsStore', () => {
   };
 
   beforeEach(() => {
-    viewScheduleService = { updateSession: jest.fn() };
+    viewScheduleService = { updateSession: jest.fn(), updateWeekCommencingSession: jest.fn() };
     assignmentService = { assignJudiciaries: jest.fn(), removeAllJudiciaries: jest.fn() };
 
     TestBed.configureTestingModule({
@@ -106,6 +108,52 @@ describe('ManageSessionsStore', () => {
           done();
         },
         onUpdateError: jest.fn()
+      });
+    });
+  });
+
+  describe('updateWeekCommencingSession', () => {
+    const formValues: EditWeekCommencingFormValues = {
+      businessType: 'BT',
+      capacityDays: 3,
+      isOverbookingAllowed: true
+    };
+
+    beforeEach(() => {
+      store.setSelectedSessions([{ ...mockCourtScheduleSession, isWeekCommencing: true }]);
+    });
+
+    it('should send the capacity in minutes and call onUpdateSuccess', (done) => {
+      viewScheduleService.updateWeekCommencingSession.mockReturnValue(of(undefined as any));
+
+      store.updateWeekCommencingSession({
+        formValues,
+        onUpdateSuccess: () => {
+          expect(viewScheduleService.updateWeekCommencingSession).toHaveBeenCalledWith({
+            courtScheduleId: mockCourtScheduleSession.courtScheduleId,
+            businessType: 'BT',
+            capacityInMinutes: 1080,
+            isOverbookingAllowed: true
+          });
+          done();
+        },
+        onUpdateError: jest.fn()
+      });
+    });
+
+    it('should call onUpdateError when service returns an HTTP error', (done) => {
+      const error = new HttpErrorResponse({ status: 400 });
+      viewScheduleService.updateWeekCommencingSession.mockReturnValue(throwError(() => error));
+      const onUpdateSuccess = jest.fn();
+
+      store.updateWeekCommencingSession({
+        formValues,
+        onUpdateSuccess,
+        onUpdateError: (httpError) => {
+          expect(httpError).toBe(error);
+          expect(onUpdateSuccess).not.toHaveBeenCalled();
+          done();
+        }
       });
     });
   });

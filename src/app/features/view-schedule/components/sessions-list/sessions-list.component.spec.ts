@@ -397,7 +397,7 @@ describe('SessionsListComponent', () => {
         expect.arrayContaining([
           expect.objectContaining({
             message:
-              'One or more selected sessions are week commencing sessions and cannot be assigned judiciary'
+              'One or more selected sessions are week commencing sessions. Judiciary cannot be added to week commencing sessions.'
           })
         ])
       );

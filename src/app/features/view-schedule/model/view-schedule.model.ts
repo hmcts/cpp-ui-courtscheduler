@@ -108,6 +108,19 @@ export interface EditSessionFormValues {
   isDraft?: boolean;
 }
 
+export interface EditWeekCommencingFormValues {
+  businessType: string;
+  capacityDays: number;
+  isOverbookingAllowed: boolean;
+}
+
+export interface UpdateWeekCommencingSessionPayload {
+  courtScheduleId: string;
+  businessType: string;
+  capacityInMinutes: number;
+  isOverbookingAllowed: boolean;
+}
+
 export enum BulkActionType {
   REMOVE = 'remove',
   ASSIGN = 'assign',

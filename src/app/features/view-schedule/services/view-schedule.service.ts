@@ -6,6 +6,7 @@ import {
   CourtScheduleByIdSession,
   CourtScheduleSession,
   SearchSchedulesPayload,
+  UpdateWeekCommencingSessionPayload,
   ViewCourtSchedule
 } from '../model/view-schedule.model';
 import { HttpParams } from '@angular/common/http';
@@ -53,6 +54,14 @@ export class ViewScheduleService {
     return this.api.command({
       url: '/listingcourtscheduler-api/rest/courtscheduler/courtschedule/edit',
       requestType: `application/vnd.courtscheduler.update+json`,
+      body
+    });
+  };
+
+  updateWeekCommencingSession = (body: UpdateWeekCommencingSessionPayload) => {
+    return this.api.command({
+      url: '/listingcourtscheduler-api/rest/courtscheduler/session/weekCommencing',
+      requestType: 'application/vnd.courtscheduler.update-week-commencing.session+json',
       body
     });
   };

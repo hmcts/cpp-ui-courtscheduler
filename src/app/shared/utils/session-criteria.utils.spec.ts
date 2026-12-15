@@ -8,6 +8,7 @@ import {
   getAlreadyAssignedSessionIds,
   getWeekCommencingSessionIds,
   isWeekCommencingSession,
+  isPastWeekCommencingSession,
   getRemovableSessions,
   getEditableSessions,
   getAssignableSessions
@@ -121,6 +122,37 @@ describe('session-criteria.utils', () => {
         totalBooked: 1
       });
       expect(canBeRemoved(session)).toBe(false);
+    });
+  });
+
+  describe('week commencing sessions', () => {
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    const setToday = (date: string) => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date(`${date}T10:00:00`));
+    };
+
+    it('should be editable while its week has not ended', () => {
+      setToday('2026-12-09');
+      const session = createMockSession({ sessionDate: '2026-12-07', isWeekCommencing: true });
+      expect(isPastWeekCommencingSession(session)).toBe(false);
+      expect(canBeEdited(session)).toBe(true);
+    });
+
+    it('should be editable on the Sunday of its week', () => {
+      setToday('2026-12-13');
+      const session = createMockSession({ sessionDate: '2026-12-07', isWeekCommencing: true });
+      expect(canBeEdited(session)).toBe(true);
+    });
+
+    it('should not be editable once its week has ended', () => {
+      setToday('2026-12-14');
+      const session = createMockSession({ sessionDate: '2026-12-07', isWeekCommencing: true });
+      expect(isPastWeekCommencingSession(session)).toBe(true);
+      expect(canBeEdited(session)).toBe(false);
     });
   });
 
