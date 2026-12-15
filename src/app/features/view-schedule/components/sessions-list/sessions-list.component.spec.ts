@@ -29,6 +29,7 @@ class MockSessionTableComponent {
   sessions = input<CourtScheduleSession[]>([]);
   allSelectedSessionIds = input<string[]>([]);
   ineligibleSessionIds = input<string[]>([]);
+  ineligibleRule = input<string | null>(null);
   config = input<SessionTableConfig>();
   selectionContext = input<SelectionContext>('remove');
   onSort = output<{ field: CourtScheduleSessionSortFieldsKeys; order: SortOrder }>();
@@ -332,6 +333,108 @@ describe('SessionsListComponent', () => {
       fixture.detectChanges();
 
       expect(component.selectedSessions().length).toBe(0);
+    });
+  });
+  describe('Assign courtroom with week commencing sessions', () => {
+    it('should show an error and not submit when a week commencing session is selected', async () => {
+      const weekCommencingSession: CourtScheduleSession = {
+        ...mockSessions[0],
+        courtScheduleId: 'wc',
+        isDraft: true,
+        isWeekCommencing: true
+      };
+      fixture.componentRef.setInput('jurisdiction', JurisdictionType.CROWN);
+      fixture.componentRef.setInput('sessions', [weekCommencingSession]);
+      fixture.detectChanges();
+      spyOn(component.submitForm, 'emit');
+      spyOn(component.validationErrors, 'emit');
+
+      component.onSessionSelectionChange(['wc']);
+      component.onActionChange(BulkActionType.ASSIGN);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      fixture.nativeElement
+        .querySelector('[data-test-id="sessionsSelectionForm"]')
+        .dispatchEvent(new Event('submit'));
+      fixture.detectChanges();
+
+      expect(component.submitForm.emit).not.toHaveBeenCalled();
+      expect(component.validationErrors.emit).toHaveBeenCalledWith(
+        expect.arrayContaining([
+          expect.objectContaining({
+            message:
+              'One or more selected sessions are week commencing sessions and cannot be assigned to a courtroom'
+          })
+        ])
+      );
+      expect(component.ineligibleSessionIds()).toEqual(['wc']);
+    });
+
+    it('should show an error and not submit when a week commencing session is selected for assign judiciary', async () => {
+      const weekCommencingSession: CourtScheduleSession = {
+        ...mockSessions[0],
+        courtScheduleId: 'wc',
+        isDraft: true,
+        isWeekCommencing: true
+      };
+      fixture.componentRef.setInput('jurisdiction', JurisdictionType.CROWN);
+      fixture.componentRef.setInput('sessions', [weekCommencingSession]);
+      fixture.detectChanges();
+      spyOn(component.submitForm, 'emit');
+      spyOn(component.validationErrors, 'emit');
+
+      component.onSessionSelectionChange(['wc']);
+      component.onActionChange(BulkActionType.ASSIGN_JUDICIARY);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      component.form().onSubmit(new Event('submit'));
+      fixture.detectChanges();
+
+      expect(component.submitForm.emit).not.toHaveBeenCalled();
+      expect(component.validationErrors.emit).toHaveBeenCalledWith(
+        expect.arrayContaining([
+          expect.objectContaining({
+            message:
+              'One or more selected sessions are week commencing sessions and cannot be assigned judiciary'
+          })
+        ])
+      );
+      expect(component.ineligibleSessionIds()).toEqual(['wc']);
+      expect(component.ineligibleRule()).toBe('ineligibleWeekCommencingJudiciary');
+    });
+
+    it('should reset the form when new sessions are received after a failed submit', async () => {
+      const weekCommencingSession: CourtScheduleSession = {
+        ...mockSessions[0],
+        courtScheduleId: 'wc',
+        isDraft: true,
+        isWeekCommencing: true
+      };
+      fixture.componentRef.setInput('jurisdiction', JurisdictionType.CROWN);
+      fixture.componentRef.setInput('sessions', [weekCommencingSession]);
+      fixture.detectChanges();
+
+      component.onSessionSelectionChange(['wc']);
+      component.onActionChange(BulkActionType.ASSIGN);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      component.form().onSubmit(new Event('submit'));
+      fixture.detectChanges();
+
+      expect(component.form().submitted).toBe(true);
+      expect(component.sessionsModel().errors).toEqual({ ineligibleWeekCommencing: true });
+
+      fixture.componentRef.setInput('sessions', [{ ...mockSessions[0], courtScheduleId: 'other' }]);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(component.form().submitted).toBe(false);
+      expect(component.form().value).toEqual({ sessionsSelection: [], selectedAction: null });
+      expect(component.sessionsModel().errors).toBeNull();
+      expect(component.ineligibleSessionIds()).toEqual([]);
     });
   });
 });

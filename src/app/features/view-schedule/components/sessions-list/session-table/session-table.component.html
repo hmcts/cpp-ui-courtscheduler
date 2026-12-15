@@ -69,9 +69,7 @@
         data-test-id="sessionListItem"
         [class.row-validation-error]="isIneligible(session)"
         [attr.aria-invalid]="isIneligible(session) ? 'true' : null"
-        [attr.aria-label]="
-          isIneligible(session) ? 'Session is already assigned to a courtroom' : null
-        "
+        [attr.aria-label]="isIneligible(session) ? ineligibleLabel() : null"
       >
         @if (config().showSelectionColumn) {
           <td pdk-table-cell *cppUserHasPermission="permissions.create">
@@ -82,8 +80,7 @@
               checkboxType="small"
             >
               <span pdk-visually-hidden>
-                Select {{ session.isDraft ? 'Draft' : 'Assigned' }}
-                {{ session.businessType }} session on
+                Select {{ getStatusLabel(session) }} {{ session.businessType }} session on
                 {{ session.sessionDate | date: 'EEEE d MMM yyyy' }},
                 {{ session.courtSession === 'AD' ? 'All day' : session.courtSession }},
                 {{ session.sessionStartTime | formatTime: { sessionDate: session.sessionDate } }}
@@ -94,7 +91,7 @@
           </td>
         }
         @if (config().showCourtroomAssignment) {
-          <td pdk-table-cell>{{ session.isDraft ? 'Draft' : 'Assigned' }}</td>
+          <td pdk-table-cell>{{ getStatusLabel(session) }}</td>
         }
         <td pdk-table-cell data-test-id="date">
           {{ session.sessionDate | date: 'd MMM yyyy' }}

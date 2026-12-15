@@ -38,6 +38,7 @@ export interface CourtScheduleSession {
   updatedOn?: string;
   jurisdiction: JurisdictionType;
   isDraft?: boolean;
+  isWeekCommencing?: boolean;
   courtroomAssignment?: string;
   judiciaries?: ExtendedJudicialMember[];
 }
@@ -78,6 +79,7 @@ export interface SearchSchedulesPayload {
   businessType?: string;
   sessionStartDate: string;
   sessionEndDate: string;
+  isWeekCommencing?: boolean;
 }
 
 export interface SearchFormValues {
