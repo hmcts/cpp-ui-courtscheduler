@@ -192,4 +192,122 @@ describe('SessionTableComponent', () => {
       expect(component.isActionVisible(session, 'unknown')).toBe(false);
     });
   });
+  describe('week commencing sessions', () => {
+    const future = new Date();
+    future.setDate(future.getDate() + 14);
+    const past = new Date();
+    past.setDate(past.getDate() - 14);
+    const toDateString = (date: Date) => date.toISOString().split('T')[0];
+
+    const weekCommencingSession: CourtScheduleSession = {
+      ...mockSessions[0],
+      courtScheduleId: 'wc',
+      sessionDate: toDateString(future),
+      isDraft: true,
+      isWeekCommencing: true,
+      totalBooked: 0
+    };
+
+    const setSessions = (sessions: CourtScheduleSession[]) => {
+      fixture.componentRef.setInput('sessions', sessions);
+      fixture.detectChanges();
+    };
+
+    it.each([
+      [{ isDraft: true, isWeekCommencing: true }, 'Week commencing'],
+      [{ isDraft: true, isWeekCommencing: false }, 'Draft'],
+      [{ isDraft: false, isWeekCommencing: false }, 'Assigned']
+    ])('should give the status of a %o session as %s', (overrides, status) => {
+      expect(component.getStatusLabel({ ...weekCommencingSession, ...overrides })).toBe(status);
+    });
+
+    it('should show Edit and Remove for a future session without hearings', () => {
+      expect(component.isActionVisible(weekCommencingSession, 'edit')).toBe(true);
+      expect(component.isActionVisible(weekCommencingSession, 'remove')).toBe(true);
+      expect(component.isSelectionEnabled(weekCommencingSession)).toBe(true);
+    });
+
+    it('should show only Edit and disable selection for a future session with hearings', () => {
+      const session = { ...weekCommencingSession, totalBooked: 1 };
+
+      expect(component.isActionVisible(session, 'edit')).toBe(true);
+      expect(component.isActionVisible(session, 'remove')).toBe(false);
+      expect(component.isSelectionEnabled(session)).toBe(false);
+    });
+
+    it('should show no actions and disable selection for a past session', () => {
+      const session = { ...weekCommencingSession, sessionDate: toDateString(past) };
+
+      expect(component.isActionVisible(session, 'edit')).toBe(false);
+      expect(component.isActionVisible(session, 'remove')).toBe(false);
+      expect(component.isSelectionEnabled(session)).toBe(false);
+    });
+
+    it('should order sessions by date with fixed date sessions first on the same date', () => {
+      const fixedSameDay = {
+        ...weekCommencingSession,
+        courtScheduleId: 'fixed',
+        isWeekCommencing: false
+      };
+      const earlier = {
+        ...weekCommencingSession,
+        courtScheduleId: 'earlier',
+        sessionDate: toDateString(past)
+      };
+      setSessions([weekCommencingSession, fixedSameDay, earlier]);
+
+      expect(component.sortedSessions().map((s) => s.courtScheduleId)).toEqual([
+        'earlier',
+        'fixed',
+        'wc'
+      ]);
+    });
+
+    it.each([
+      [
+        'ineligibleWeekCommencing',
+        'Session is a week commencing session and cannot be assigned to a courtroom'
+      ],
+      [
+        'ineligibleWeekCommencingJudiciary',
+        'Session is a week commencing session and cannot be assigned judiciary'
+      ],
+      ['ineligibleAssigned', 'Session is already assigned to a courtroom'],
+      [null, 'Session is already assigned to a courtroom']
+    ])('should give the ineligible label for the %s rule as "%s"', (rule, label) => {
+      fixture.componentRef.setInput('ineligibleRule', rule);
+
+      expect(component.ineligibleLabel()).toBe(label);
+    });
+
+    it('should render week commencing, draft and assigned sessions', () => {
+      const sessionDate = '2027-01-04';
+      fixture.componentRef.setInput('config', {
+        showSelectionColumn: false,
+        showActionsColumn: false,
+        showCourtroomAssignment: true,
+        showPanel: false
+      });
+      fixture.componentRef.setInput('ineligibleSessionIds', ['wc']);
+      fixture.componentRef.setInput('ineligibleRule', 'ineligibleWeekCommencing');
+      setSessions([
+        { ...weekCommencingSession, sessionDate },
+        {
+          ...weekCommencingSession,
+          sessionDate,
+          courtScheduleId: 'draft',
+          isWeekCommencing: false
+        },
+        {
+          ...weekCommencingSession,
+          sessionDate,
+          courtScheduleId: 'assigned',
+          isDraft: false,
+          isWeekCommencing: false
+        }
+      ]);
+
+      expect(fixture).toMatchSnapshot();
+    });
+  });
 });

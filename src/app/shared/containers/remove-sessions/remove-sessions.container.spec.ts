@@ -196,6 +196,24 @@ describe('RemoveSessionsContainer', () => {
     expect(location.back).toHaveBeenCalled();
   });
 
+  it('should pass session jurisdiction to the sessions list', () => {
+    mockActivatedRoute.snapshot.data = { isCreateJourney: false, isViewJourney: true };
+    component.isViewJourney = true;
+    component.isCreateJourney = false;
+
+    mockStore.setState({
+      viewSchedule: {
+        sessionsToRemove: [mockCourtScheduleSession],
+        jurisdiction: JurisdictionType.CROWN
+      }
+    } as ViewScheduleState);
+    fixture.detectChanges();
+
+    const sessionsList = fixture.debugElement.query(By.directive(MockSessionsListComponent))
+      .componentInstance as MockSessionsListComponent;
+    expect(sessionsList.jurisdiction()).toBe(JurisdictionType.CROWN);
+  });
+
   it('should populate removable, non removable and past sessions', () => {
     mockActivatedRoute.snapshot.data = { isCreateJourney: false, isViewJourney: true };
     component.isViewJourney = true;

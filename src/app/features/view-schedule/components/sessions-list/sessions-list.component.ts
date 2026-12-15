@@ -1,5 +1,14 @@
-import { Component, input, output, computed, effect, linkedSignal, viewChild } from '@angular/core';
-import { FormsModule, NgModel } from '@angular/forms';
+import {
+  Component,
+  input,
+  output,
+  computed,
+  effect,
+  linkedSignal,
+  untracked,
+  viewChild
+} from '@angular/core';
+import { FormsModule, NgForm, NgModel } from '@angular/forms';
 import {
   BulkActionType,
   BulkActionPayload,
@@ -83,6 +92,7 @@ export class SessionsListComponent {
   readonly submitForm = output<BulkActionPayload>();
   readonly setSessionToEdit = output<CourtScheduleSession>();
   readonly validationErrors = output<ValidationError[]>();
+  readonly form = viewChild<NgForm>('form');
   readonly sessionsModel = viewChild<NgModel>('sessionsModel');
   readonly ineligibleValidator = viewChild(IneligibleSessionsValidatorDirective);
   readonly selectedSessionIds = linkedSignal({
@@ -117,10 +127,18 @@ export class SessionsListComponent {
     computation: (): string[] => []
   });
 
+  readonly ineligibleRule = linkedSignal({
+    source: this.sessions,
+    computation: (): string | null => null
+  });
+
   constructor() {
     effect(() => {
       this.sessions();
-      this.ineligibleValidator()?.ineligibleError.set(null);
+      untracked(() => {
+        this.ineligibleValidator()?.ineligibleError.set(null);
+        this.form()?.resetForm({ sessionsSelection: [], selectedAction: null });
+      });
     });
   }
 
@@ -177,6 +195,7 @@ export class SessionsListComponent {
       this.ineligibleValidator()?.ineligibleError();
     if (ineligibleError?.ids?.length) {
       this.ineligibleSessionIds.set(ineligibleError.ids);
+      this.ineligibleRule.set(ineligibleError.rule);
     }
     this.validationErrors.emit(errors);
   }

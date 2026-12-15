@@ -14,7 +14,12 @@ import { EditSessionContainer } from './edit-session.container';
 import { Router } from '@angular/router';
 import { ViewScheduleRoutes } from '../../view-schedule.routes';
 import { RotaBusinessType } from '@cpp/reference-data';
-import { CourtScheduleSession, EditSessionFormValues } from '../../model/view-schedule.model';
+import {
+  CourtScheduleSession,
+  EditSessionFormValues,
+  EditWeekCommencingFormValues
+} from '../../model/view-schedule.model';
+import { EditWeekCommencingFormComponent } from '../../components/edit-week-commencing-form/edit-week-commencing-form.component';
 import { JurisdictionType } from '../../../../shared/model/jurisdiction';
 import { ModalService } from '@cpp/pdk';
 import {
@@ -51,6 +56,7 @@ describe('EditSessionContainer', () => {
       sessions: signal([mockCourtScheduleSession]),
       selectedJudiciaries: signal(null),
       updateSession: jasmine.createSpy('updateSession'),
+      updateWeekCommencingSession: jasmine.createSpy('updateWeekCommencingSession'),
       handleError: jasmine.createSpy('handleError'),
       removeAllJudiciary: jasmine
         .createSpy('removeAllJudiciary')
@@ -99,8 +105,8 @@ describe('EditSessionContainer', () => {
       ]
     })
       .overrideComponent(EditSessionContainer, {
-        remove: { imports: [EditSessionComponent] },
-        add: { imports: [MockEditSessionComponent] }
+        remove: { imports: [EditSessionComponent, EditWeekCommencingFormComponent] },
+        add: { imports: [MockEditSessionComponent, MockEditWeekCommencingFormComponent] }
       })
       .compileComponents();
 
@@ -217,6 +223,78 @@ describe('EditSessionContainer', () => {
     expect(selectedCourtAndJudiciary).toBeFalsy();
   });
 
+  describe('week commencing session', () => {
+    const weekCommencingFormValues: EditWeekCommencingFormValues = {
+      businessType: 'BT',
+      capacityDays: 2,
+      isOverbookingAllowed: false
+    };
+
+    beforeEach(() => {
+      mockManageSessionsStore.sessions.set([
+        {
+          ...mockCourtScheduleSession,
+          jurisdiction: JurisdictionType.CROWN,
+          courtRoomName: 'Courtroom 01',
+          isWeekCommencing: true
+        }
+      ]);
+      fixture.detectChanges();
+    });
+
+    it('should show the week commencing form without the court, judiciary or standard form', () => {
+      const element: HTMLElement = fixture.debugElement.nativeElement;
+
+      expect(element.querySelector('h1').textContent).toContain('Edit week commencing session');
+      expect(element.querySelector('edit-week-commencing-form')).toBeTruthy();
+      expect(element.querySelector('selected-court-and-judiciary')).toBeFalsy();
+      expect(element.querySelector('edit-sessions-form')).toBeFalsy();
+    });
+
+    it('should update the session with the submitted values', () => {
+      component.handleSubmitWeekCommencingForm(weekCommencingFormValues);
+
+      expect(mockManageSessionsStore.updateWeekCommencingSession).toHaveBeenCalledWith(
+        jasmine.objectContaining({ formValues: weekCommencingFormValues })
+      );
+    });
+
+    it('should dispatch setViewBanner for the session courtroom and navigate to the results on success', () => {
+      const mockNgRxStore = TestBed.inject(MockStore);
+      spyOn(mockNgRxStore, 'dispatch');
+      mockManageSessionsStore.updateWeekCommencingSession.and.callFake(({ onUpdateSuccess }: any) =>
+        onUpdateSuccess()
+      );
+
+      component.handleSubmitWeekCommencingForm(weekCommencingFormValues);
+
+      expect(mockNgRxStore.dispatch).toHaveBeenCalledWith(
+        ViewScheduleActions.setViewBanner({
+          message: 'Sessions updated successfully',
+          bannerType: 'success',
+          courtRoomName: 'Courtroom 01'
+        })
+      );
+      expect(router.navigate).toHaveBeenCalledWith([CourtSchedulerRoutes.VIEW_SCHEDULE]);
+    });
+
+    it('should show the error message when the update fails with status 400', () => {
+      const error = new HttpErrorResponse({
+        status: 400,
+        error: JSON.stringify({ error: 'Session to be added has a duplicate' })
+      });
+      mockManageSessionsStore.updateWeekCommencingSession.and.callFake(({ onUpdateError }: any) =>
+        onUpdateError(error)
+      );
+
+      component.handleSubmitWeekCommencingForm(weekCommencingFormValues);
+
+      expect(component.errors()).toEqual([
+        { id: 'backendError', message: 'Session to be added has a duplicate' }
+      ]);
+    });
+  });
+
   it('should open remove-all judiciary modal when handleRemoveAllJudiciary is called', () => {
     component.handleRemoveAllJudiciary();
     expect(modalOpenSpy).toHaveBeenCalledWith(RemoveJudiciaryModalComponent, {
@@ -288,4 +366,12 @@ class MockEditSessionComponent {
   readonly courtCentres = input<CourtCentre[]>([]);
   readonly sessionToEdit = input<CourtScheduleSession>();
   readonly jurisdiction = input<JurisdictionType | null>();
+}
+
+@Component({
+  selector: 'edit-week-commencing-form',
+  template: ''
+})
+class MockEditWeekCommencingFormComponent {
+  readonly sessionToEdit = input<CourtScheduleSession>();
 }

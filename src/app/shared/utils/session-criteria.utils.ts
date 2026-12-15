@@ -1,5 +1,5 @@
 import { CourtScheduleSession } from '../../features/view-schedule/model/view-schedule.model';
-import { isPastDate } from './date-utils';
+import { addDaysToDate, DAYS_TO_NEXT_SUNDAY, isPastDate, normalizeDate } from './date-utils';
 
 export function isPastSession(session: CourtScheduleSession): boolean {
   if (!session.sessionDate) {
@@ -23,12 +23,24 @@ export function canBeRemoved(session: CourtScheduleSession): boolean {
 }
 
 /**
+ * Checks if a week commencing session's week has ended,
+ * the session date being the Monday of its week
+ */
+export function isPastWeekCommencingSession(session: CourtScheduleSession): boolean {
+  const sunday = addDaysToDate(session.sessionDate, DAYS_TO_NEXT_SUNDAY);
+  return sunday < normalizeDate(new Date());
+}
+
+/**
  * Checks if a session can be edited
  * A session can be edited if:
  * - It's not in the past
+ * - For a week commencing session, its week has not ended
  */
 export function canBeEdited(session: CourtScheduleSession): boolean {
-  return !isPastSession(session);
+  return isWeekCommencingSession(session)
+    ? !isPastWeekCommencingSession(session)
+    : !isPastSession(session);
 }
 
 /**
@@ -123,6 +135,25 @@ export function getAlreadyAssignedSessionIds(
   return sessions
     .filter(
       (session) => selectedIds.includes(session.courtScheduleId) && isAlreadyAssigned(session)
+    )
+    .map((session) => session.courtScheduleId);
+}
+
+export function isWeekCommencingSession(session: CourtScheduleSession): boolean {
+  return session.isWeekCommencing === true;
+}
+
+/**
+ * Filters the selected sessions to find week commencing sessions,
+ * which cannot be assigned to a courtroom
+ */
+export function getWeekCommencingSessionIds(
+  sessions: CourtScheduleSession[],
+  selectedIds: string[]
+): string[] {
+  return sessions
+    .filter(
+      (session) => selectedIds.includes(session.courtScheduleId) && isWeekCommencingSession(session)
     )
     .map((session) => session.courtScheduleId);
 }
