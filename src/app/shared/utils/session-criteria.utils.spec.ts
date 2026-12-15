@@ -6,6 +6,9 @@ import {
   canBeAssigned,
   isAlreadyAssigned,
   getAlreadyAssignedSessionIds,
+  getWeekCommencingSessionIds,
+  isWeekCommencingSession,
+  isPastWeekCommencingSession,
   getRemovableSessions,
   getEditableSessions,
   getAssignableSessions
@@ -119,6 +122,37 @@ describe('session-criteria.utils', () => {
         totalBooked: 1
       });
       expect(canBeRemoved(session)).toBe(false);
+    });
+  });
+
+  describe('week commencing sessions', () => {
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    const setToday = (date: string) => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date(`${date}T10:00:00`));
+    };
+
+    it('should be editable while its week has not ended', () => {
+      setToday('2026-12-09');
+      const session = createMockSession({ sessionDate: '2026-12-07', isWeekCommencing: true });
+      expect(isPastWeekCommencingSession(session)).toBe(false);
+      expect(canBeEdited(session)).toBe(true);
+    });
+
+    it('should be editable on the Sunday of its week', () => {
+      setToday('2026-12-13');
+      const session = createMockSession({ sessionDate: '2026-12-07', isWeekCommencing: true });
+      expect(canBeEdited(session)).toBe(true);
+    });
+
+    it('should not be editable once its week has ended', () => {
+      setToday('2026-12-14');
+      const session = createMockSession({ sessionDate: '2026-12-07', isWeekCommencing: true });
+      expect(isPastWeekCommencingSession(session)).toBe(true);
+      expect(canBeEdited(session)).toBe(false);
     });
   });
 
@@ -306,6 +340,38 @@ describe('session-criteria.utils', () => {
     it('should return false for sessions with isDraft undefined', () => {
       const session = createMockSession({ isDraft: undefined });
       expect(isAlreadyAssigned(session)).toBe(false);
+    });
+  });
+
+  describe('isWeekCommencingSession', () => {
+    it.each([
+      [true, true],
+      [false, false],
+      [undefined, false]
+    ])('should return %s when isWeekCommencing is %s', (isWeekCommencing, expected) => {
+      expect(isWeekCommencingSession(createMockSession({ isWeekCommencing }))).toBe(expected);
+    });
+  });
+
+  describe('getWeekCommencingSessionIds', () => {
+    it('should return IDs of selected sessions that are week commencing sessions', () => {
+      const sessions: CourtScheduleSession[] = [
+        createMockSession({ courtScheduleId: '1', isDraft: true, isWeekCommencing: true }),
+        createMockSession({ courtScheduleId: '2', isDraft: true }),
+        createMockSession({ courtScheduleId: '3', isDraft: true, isWeekCommencing: true }),
+        createMockSession({ courtScheduleId: '4', isDraft: true, isWeekCommencing: true })
+      ];
+
+      expect(getWeekCommencingSessionIds(sessions, ['1', '2', '3'])).toEqual(['1', '3']);
+    });
+
+    it('should return an empty array when no week commencing session is selected', () => {
+      const sessions: CourtScheduleSession[] = [
+        createMockSession({ courtScheduleId: '1', isWeekCommencing: true }),
+        createMockSession({ courtScheduleId: '2' })
+      ];
+
+      expect(getWeekCommencingSessionIds(sessions, ['2'])).toEqual([]);
     });
   });
 

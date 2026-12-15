@@ -38,6 +38,7 @@ export interface CourtScheduleSession {
   updatedOn?: string;
   jurisdiction: JurisdictionType;
   isDraft?: boolean;
+  isWeekCommencing?: boolean;
   courtroomAssignment?: string;
   judiciaries?: ExtendedJudicialMember[];
 }
@@ -78,6 +79,7 @@ export interface SearchSchedulesPayload {
   businessType?: string;
   sessionStartDate: string;
   sessionEndDate: string;
+  isWeekCommencing?: boolean;
 }
 
 export interface SearchFormValues {
@@ -104,6 +106,19 @@ export interface EditSessionFormValues {
   maxDurationForAfternoon?: number;
   courtroomAssignment?: string;
   isDraft?: boolean;
+}
+
+export interface EditWeekCommencingFormValues {
+  businessType: string;
+  capacityDays: number;
+  isOverbookingAllowed: boolean;
+}
+
+export interface UpdateWeekCommencingSessionPayload {
+  courtScheduleId: string;
+  businessType: string;
+  capacityInMinutes: number;
+  isOverbookingAllowed: boolean;
 }
 
 export enum BulkActionType {
