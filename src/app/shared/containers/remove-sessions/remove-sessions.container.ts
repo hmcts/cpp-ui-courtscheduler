@@ -24,6 +24,7 @@ import {
 import { ViewScheduleState } from '../../../features/view-schedule/state/view-schedule.state';
 import {
   getErrors,
+  getJurisdiction,
   getSessionsToRemove as viewGetSessionsToRemove
 } from '../../../features/view-schedule/state/selectors/view-schedule.selectors';
 import { ViewScheduleActions } from '../../../features/view-schedule/state/actions';
@@ -58,6 +59,7 @@ import { SessionsListComponent } from '../../../features/view-schedule/component
             [removableSessions]="removableSessions"
             [ineligibleWithHearings]="ineligibleWithHearings"
             [ineligiblePastSessions]="ineligiblePastSessions"
+            [jurisdiction]="jurisdiction()"
           />
         }
 
@@ -90,6 +92,8 @@ export class RemoveSessionsContainer implements OnInit, OnDestroy {
   private location = inject(Location);
 
   errors: ValidationError[] = [];
+
+  readonly jurisdiction = this.viewScheduleStore.selectSignal(getJurisdiction);
 
   sessions$: Observable<Session[] | CourtScheduleSession[]>;
   courtScheduleSessions$: Observable<Session[] | CourtScheduleSession[]>;
