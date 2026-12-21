@@ -1,0 +1,380 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`SessionTableComponent week commencing sessions should render week commencing, draft and assigned sessions 1`] = `
+<session-table
+  allSelectedSessionIds={[Function Function]}
+  allSessionsSelected={[Function Function]}
+  config={[Function Function]}
+  currentSortField={[Function Function]}
+  currentSortOrder={[Function Function]}
+  eligibleSessionIds={[Function Function]}
+  ineligibleLabel={[Function Function]}
+  ineligibleRule={[Function Function]}
+  ineligibleSessionIds={[Function Function]}
+  onAction={[Function OutputEmitterRef]}
+  onSelectAllChange={[Function OutputEmitterRef]}
+  permissions={[Function Object]}
+  selectionContext={[Function Function]}
+  sessions={[Function Function]}
+  sortedSessions={[Function Function]}
+>
+  <table
+    aria-label="Court schedule sessions"
+    class="govuk-table"
+    data-test-id="sessionList"
+    pdk-table=""
+  >
+    <thead
+      class="govuk-table__head"
+      pdk-table-head=""
+    >
+      <tr
+        class="govuk-table__row"
+        pdk-table-row=""
+      >
+        <th
+          aria-sort="none"
+          class="courtroom-assignment-header pdk-sortable pdk-sortable_order govuk-table__cell"
+          pdk-sortable-header=""
+          pdk-table-header=""
+          scope="col"
+        >
+          <button
+            type="button"
+          >
+             Status 
+          </button>
+        </th>
+        <th
+          aria-sort="none"
+          class="pdk-sortable pdk-sortable_order govuk-table__cell"
+          pdk-sortable-header=""
+          pdk-table-header=""
+          scope="col"
+        >
+          <button
+            type="button"
+          >
+             Date 
+          </button>
+        </th>
+        <th
+          aria-sort="none"
+          class="pdk-sortable pdk-sortable_order govuk-table__cell"
+          pdk-sortable-header=""
+          pdk-table-header=""
+          scope="col"
+        >
+          <button
+            type="button"
+          >
+             Day 
+          </button>
+        </th>
+        <th
+          class="govuk-table__cell"
+          pdk-table-header=""
+          scope="col"
+        >
+          Time
+        </th>
+        <th
+          aria-sort="none"
+          class="pdk-sortable pdk-sortable_order govuk-table__cell"
+          pdk-sortable-header=""
+          pdk-table-header=""
+          scope="col"
+        >
+          <button
+            type="button"
+          >
+             Session 
+          </button>
+        </th>
+        <th
+          class="govuk-table__cell"
+          pdk-table-header=""
+          scope="col"
+        >
+          Type
+        </th>
+        <th
+          class="govuk-table__cell"
+          pdk-table-header=""
+          scope="col"
+        >
+          Total capacity
+        </th>
+        <th
+          class="govuk-table__cell"
+          pdk-table-header=""
+          scope="col"
+        >
+          Total booked
+        </th>
+        <th
+          class="govuk-table__cell"
+          pdk-table-header=""
+          scope="col"
+        >
+          Overbooking
+        </th>
+        <th
+          class="govuk-table__cell"
+          pdk-table-header=""
+          scope="col"
+        >
+          Judiciary names
+        </th>
+      </tr>
+    </thead>
+    <tbody
+      class="govuk-table__body"
+      pdk-table-body=""
+    >
+      <tr
+        class="govuk-table__row"
+        data-test-id="sessionListItem"
+        pdk-table-row=""
+      >
+        <td
+          class="govuk-table__cell"
+          pdk-table-cell=""
+        >
+          Draft
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="date"
+          pdk-table-cell=""
+        >
+           4 Jan 2027 
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="day"
+          pdk-table-cell=""
+        >
+          Monday
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="time"
+          pdk-table-cell=""
+        >
+            to  
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="session"
+          pdk-table-cell=""
+        >
+          <span>
+            AM
+          </span>
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="businessType"
+          pdk-table-cell=""
+        >
+           Applications 
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="duration"
+          pdk-table-cell=""
+        >
+          <session-duration-cell>
+            <div>
+              Mock Duration
+            </div>
+          </session-duration-cell>
+        </td>
+        <td
+          class="govuk-table__cell"
+          pdk-table-cell=""
+        >
+          0
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="overbooking"
+          pdk-table-cell=""
+        >
+           No 
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="judiciaryNames"
+          pdk-table-cell=""
+        >
+           - 
+        </td>
+      </tr>
+      <tr
+        class="govuk-table__row"
+        data-test-id="sessionListItem"
+        pdk-table-row=""
+      >
+        <td
+          class="govuk-table__cell"
+          pdk-table-cell=""
+        >
+          Assigned
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="date"
+          pdk-table-cell=""
+        >
+           4 Jan 2027 
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="day"
+          pdk-table-cell=""
+        >
+          Monday
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="time"
+          pdk-table-cell=""
+        >
+            to  
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="session"
+          pdk-table-cell=""
+        >
+          <span>
+            AM
+          </span>
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="businessType"
+          pdk-table-cell=""
+        >
+           Applications 
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="duration"
+          pdk-table-cell=""
+        >
+          <session-duration-cell>
+            <div>
+              Mock Duration
+            </div>
+          </session-duration-cell>
+        </td>
+        <td
+          class="govuk-table__cell"
+          pdk-table-cell=""
+        >
+          0
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="overbooking"
+          pdk-table-cell=""
+        >
+           No 
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="judiciaryNames"
+          pdk-table-cell=""
+        >
+           - 
+        </td>
+      </tr>
+      <tr
+        aria-invalid="true"
+        aria-label="Session is a week commencing session and cannot be assigned to a courtroom"
+        class="row-validation-error govuk-table__row"
+        data-test-id="sessionListItem"
+        pdk-table-row=""
+      >
+        <td
+          class="govuk-table__cell"
+          pdk-table-cell=""
+        >
+          Week commencing
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="date"
+          pdk-table-cell=""
+        >
+           4 Jan 2027 
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="day"
+          pdk-table-cell=""
+        >
+          Monday
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="time"
+          pdk-table-cell=""
+        >
+            to  
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="session"
+          pdk-table-cell=""
+        >
+          <span>
+            AM
+          </span>
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="businessType"
+          pdk-table-cell=""
+        >
+           Applications 
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="duration"
+          pdk-table-cell=""
+        >
+          <session-duration-cell>
+            <div>
+              Mock Duration
+            </div>
+          </session-duration-cell>
+        </td>
+        <td
+          class="govuk-table__cell"
+          pdk-table-cell=""
+        >
+          0
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="overbooking"
+          pdk-table-cell=""
+        >
+           No 
+        </td>
+        <td
+          class="govuk-table__cell"
+          data-test-id="judiciaryNames"
+          pdk-table-cell=""
+        >
+           - 
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</session-table>
+`;

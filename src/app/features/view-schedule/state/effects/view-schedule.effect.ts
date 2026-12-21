@@ -1,5 +1,7 @@
 import { Injectable, NgZone, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { concatLatestFrom } from '@ngrx/operators';
+import { Store } from '@ngrx/store';
 import { ViewScheduleActions } from '../actions';
 import {
   asyncScheduler,
@@ -19,6 +21,9 @@ import { observeOn, tap } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { EnterZoneScheduler, LeaveZoneScheduler } from '../../../../shared/utils/zone-schedulers';
 import { CourtSchedulerRoutes } from '../../../../app-routes';
+import { JurisdictionType } from '../../../../shared/model/jurisdiction';
+import { ViewScheduleState } from '../view-schedule.state';
+import { getJurisdiction } from '../selectors/view-schedule.selectors';
 
 @Injectable()
 export class ViewScheduleEffects {
@@ -26,6 +31,7 @@ export class ViewScheduleEffects {
   private viewScheduleService = inject(ViewScheduleService);
   private router = inject(Router);
   private zone = inject(NgZone);
+  private store = inject<Store<ViewScheduleState>>(Store);
   searchSchedules$;
   removeSessions$;
   removeSessionsSuccess$;
@@ -41,13 +47,15 @@ export class ViewScheduleEffects {
     this.searchSchedules$ = createEffect(() =>
       this.actions$.pipe(
         ofType(ViewScheduleActions.searchSchedules),
-        switchMap(({ searchFormValues }) => {
+        concatLatestFrom(() => this.store.select(getJurisdiction)),
+        switchMap(([{ searchFormValues }, jurisdiction]) => {
           const payload: SearchSchedulesPayload = {
             sessionStartDate: searchFormValues.startDate,
             sessionEndDate: searchFormValues.endDate,
             courtCentreId: searchFormValues.courtCentre.id,
             businessType: searchFormValues.businessType,
-            courtRoomId: searchFormValues.courtroomId
+            courtRoomId: searchFormValues.courtroomId,
+            isWeekCommencing: jurisdiction === JurisdictionType.MAGISTRATES ? false : undefined
           };
           return this.viewScheduleService.searchSchedules(payload).pipe(
             map(({ courtSchedules }) => {
